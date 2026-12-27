@@ -1,0 +1,17 @@
+{
+"scold1":["m","ಏಯ್ ಕಳ್ಳ! ನನ್ನ ಗಾಡಿ ಬಿಡೋ!","Hey thief! Let go of my ride!","+18%","+6Hz"],
+"scold2":["m","ಥೂ! ನಾಚಿಕೆ ಆಗಲ್ವಾ ನಿಂಗೆ? ಇದರ ಸಾಲ ಇನ್ನೂ ತೀರಿಲ್ಲ ಕಣೋ!","Shame on you! I am still paying the loan on this!","+20%","+0Hz"],
+"scold3":["m","ನಿನ್ನ ಮನೆ ಹಾಳಾಗ! ನಮ್ಮಪ್ಪ ಯಾರು ಗೊತ್ತಾ ನಿಂಗೆ?","May your house fall down! Do you know who my father is?","+18%","-8Hz"],
+"scold4":["m","ಹೋಗೋ ಹೋಗು! ಆ ಗಾಡೀಲಿ ಬ್ರೇಕೇ ಇಲ್ಲ, ಸಾಯಿ!","Go then, go! That thing has no brakes!","+15%","-4Hz"],
+"scold5":["f","ಏಯ್! ಕಣ್ಣು ಕಾಣ್ಸಲ್ವಾ? ಹೆಣ್ಣು ಮಕ್ಕಳ ಗಾಡಿ ಕದಿತೀಯಾ, ದರಿದ್ರ!","Are you blind? You steal from a woman, you wretch!","+20%","+4Hz"],
+"scold6":["f","ಅಯ್ಯೋ ಕಳ್ಳ ಕಳ್ಳ! ಹಿಡೀರಿ ಅವನ್ನ!","Thief, thief! Somebody catch him!","+20%","+8Hz"],
+"beg1":["m","ಅಣ್ಣಾ, ನನ್ನ ಕಾರು ತಗೊಳಿ, ನನ್ನ ಹೆಂಡ್ತೀನೂ ತಗೊಳಿ, ನನ್ನ ಮಾತ್ರ ಬಿಟ್ಬಿಡಿ!","Brother, take my car, take my wife too, only spare me!","+12%","+10Hz"],
+"beg2":["m","ದಯವಿಟ್ಟು ಏನೂ ಮಾಡ್ಬೇಡಿ! ಗಾಡಿ ನಿಮ್ದೇ, ಹೆಂಡ್ತಿನೂ ನಿಮ್ಗೇ, ನಾನು ಹೊರಟೆ!","Please do nothing to me! The ride is yours, the wife is yours, I am off!","+16%","+14Hz"],
+"beg3":["f","ಅಣ್ಣಾ, ಕಾರು ತಗೊಳಿ, ನನ್ನ ಗಂಡನ್ನೂ ಕರ್ಕೊಂಡೋಗಿ, ನನ್ನ ಬಿಟ್ಬಿಡಿ!","Brother, take the car, take my husband along too, just let me go!","+12%","+6Hz"],
+"wife":["f","ಏನಂದ್ರಿ? ನನ್ನ ಕೊಡ್ತೀರಾ? ಮನೆಗೆ ಬನ್ನಿ, ನಿಮಗೆ ಐತೆ ಇವತ್ತು!","What did you say? You will give me away? Wait till we get home!","+15%","-2Hz"],
+"cling1":["m","ಬಿಡಲ್ಲ! ಪ್ರಾಣ ಹೋದ್ರೂ ಬಿಡಲ್ಲ!","I will not let go! Not if it kills me!","+20%","+6Hz"],
+"cling2":["m","ಅಯ್ಯಯ್ಯೋ ನಿಲ್ಸೋ! ನನ್ನ ಗಾಡಿ ನಿಲ್ಸೋ!","Aiyaiyo, stop! Stop my ride!","+22%","+16Hz"],
+"cling3":["f","ಬಿಡಲ್ಲ ಕಣೋ! ಇದು ನಮ್ಮಪ್ಪ ಕೊಡ್ಸಿದ್ದು!","I will not let go! My father bought me this!","+20%","+6Hz"],
+"flym":["m","ಅಯ್ಯೋ ಅಮ್ಮಾ!","Aiyo, Ammaaa!","+0%","+24Hz"],
+"flyf":["f","ಅಯ್ಯೋ ದೇವರೇ!","Aiyo, my God!","+0%","+16Hz"]
+}

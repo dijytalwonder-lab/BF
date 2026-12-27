@@ -4,6 +4,7 @@ import { Car } from './car.js';
 import { poseHero } from './models.js';
 import { Foe, Ped, pavement, onLand, takeMan, giveMan } from './people.js';
 import { along, route, spots, NODES } from './ground.js';
+const MADE = { fast: [0x8c1410, 0xb8b09a, 0x12306a, 0xb86a10], scooter: [0x8fa88a, 0x9fb8a8, 0x7a98a4, 0xb0a68a] }, any = (l) => l[(Math.random() * l.length) | 0], VEL = { auto: [6, 8.5], bus: [6, 7.5], lorry: [6, 8], scooter: [7, 9], taxi: [8, 11], car: [8.5, 12.5], fast: [12, 16], bike: [10, 15] }, KINDS = ['car', 'fast', 'taxi', 'auto', 'bus', 'lorry', 'bike', 'scooter', 'police', 'jeep'];
 const COLS = [0x5d1512, 0x1c3440, 0x3c4434, 0x8a8068, 0x141518, 0x9a968a, 0x2a4a6a];
 /** Follows a list of points. mode: 'road' wanders for ever, 'hunt' goes for the player, 'trip' goes to a place. */
 export class Driver {
@@ -24,9 +25,9 @@ export class Driver {
 }
 export class Traffic {
   constructor(G) { this.G = G; this.pool = {}; this.t = 0; this.n = 0; }
-  make(kind, x, z, yaw) { const G = this.G, l = (this.pool[kind] ||= []), c = l.pop(); if (c) { c.p.set(x, 0, z); c.v.set(0, 0, 0); c.yaw = yaw; c.hp = 100; c.sunk = 0; c.stolen = c.dead = c.roof = c.air = c.keep = c.gang = false; c.fling = c.ax = c.az = c.vy = 0; c.ai = null; c.m.lights(false); G.view.scene.add(c.m.root); c.place(); G.cars.push(c); return c; } const taxi = kind === 'taxi', n = new Car(G, x, z, yaw, taxi ? 0x101112 : COLS[(Math.random() * COLS.length) | 0], { taxi, bike: kind === 'bike', kind, top: { bus: 27, auto: 24, police: 42, jeep: 37, bike: 46 }[kind] || 38, acc: { bus: 9, auto: 11, police: 18, bike: 21 }[kind] || 15 }); n.pooled = kind; G.cars.push(n); return n; }
+  make(kind, x, z, yaw) { const G = this.G, l = (this.pool[kind] ||= []), c = l.pop(); if (c) { c.p.set(x, 0, z); c.v.set(0, 0, 0); c.yaw = yaw; c.hp = 100; c.sunk = 0; c.stolen = c.dead = c.roof = c.air = c.keep = c.gang = false; c.fling = c.ax = c.az = c.vy = 0; c.ai = null; c.m.lights(false); G.view.scene.add(c.m.root); c.place(); G.cars.push(c); return c; } const taxi = kind === 'taxi', n = new Car(G, x, z, yaw, taxi ? 0x101112 : any(MADE[kind] || COLS), { taxi, bike: kind === 'bike' || kind === 'scooter', kind }); n.pooled = kind; G.cars.push(n); return n; }
   /** One of everything, made and handed to the graphics driver before play, so nothing freezes the first time it is seen. */
-  prime() { for (const k of ['car', 'taxi', 'auto', 'bus', 'bike', 'police', 'jeep']) { const c = this.make(k, 0, -40, 0); c.m.lights(true); this.primed = (this.primed || []).concat(c); } }
+  prime() { for (const k of KINDS) { const c = this.make(k, 0, -40, 0); c.m.lights(true); this.primed = (this.primed || []).concat(c); } }
   unprime() { for (const c of this.primed || []) this.drop(c); this.primed = null; }
   /** Puts somebody on a motorcycle. */
   seat(c, role = 'ped') { const h = (c.rider = takeMan(role)); h.hold?.(null); this.G.view.scene.add(h.root); h.role0 = role; poseHero(h, { speed: 0, phase: 0, crouch: 0, aim: 0, swing: 0, look: 0, torch: 0, t: 0 }); c.place(); }
@@ -39,16 +40,16 @@ export class Traffic {
   clear(x, z, r) { const G = this.G; return !G.cars.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < r) && dist2(G.pl.p, { x, z }) > r; }
   hidden(q, d) { const G = this.G, T = G.pl.p, a = Math.abs(angDiff(G.yaw, Math.atan2(-(q.x - T.x), -(q.z - T.z)))); return d > 95 || a > 1 || !G.city.sight(T, q); }
   /** Starts a vehicle on the road at a spot, facing the lawful way. */
-  launch(kind, s, mode, o = {}) { const dir = s.r.one || Math.random() < 0.5 ? 1 : -1, q = along(s.r, dir > 0 ? s.s : s.r.len - s.s, dir), w = s.r.one ? 0 : s.r.w / 4, c = this.make(kind, q.x + q.fz * w, q.z - q.fx * w, Math.atan2(-q.fx, -q.fz)); if (kind === 'bike') this.seat(c, o.role); const d = new Driver(c, mode, { r: s.r, dir, ...o }); d.from = (dir > 0 ? s.s : s.r.len - s.s) + 6; c.v.set(q.fx * 6, 0, q.fz * 6); return c; }
+  launch(kind, s, mode, o = {}) { const dir = s.r.one || Math.random() < 0.5 ? 1 : -1, q = along(s.r, dir > 0 ? s.s : s.r.len - s.s, dir), w = s.r.one ? 0 : s.r.w / 4, c = this.make(kind, q.x + q.fz * w, q.z - q.fx * w, Math.atan2(-q.fx, -q.fz)); if (c.bike) this.seat(c, o.role); const d = new Driver(c, mode, { r: s.r, dir, ...o }); d.from = (dir > 0 ? s.s : s.r.len - s.s) + 6; c.v.set(q.fx * 6, 0, q.fz * 6); return c; }
   update(dt) {
     const G = this.G, T = G.pl.p, q = { low: [6, 4, 5], medium: [10, 6, 9], high: [12, 8, 13] }[G.view.qName] || [10, 6, 9]; for (const c of [...G.cars]) { if (c === G.car || c.own) continue; const d = dist2(c.p, T); if (c.keep) continue; if (d > 170 || (c.ai?.done && c.ai.mode === 'road' && this.hidden(c.p, d)) || (c.ai?.wait > 14 && this.hidden(c.p, d))) this.drop(c); }
     G.peds = G.peds.filter((p) => { const k = p.update(dt); if (!k) p.dispose(); return k; }); this.t -= dt; if (this.t > 0) return; this.t = 0.22; const run = G.cars.filter((c) => c.ai?.mode === 'road').length, still = G.cars.filter((c) => !c.ai && !c.own && c !== G.car).length;
-    if (run < q[0]) { const l = spots(T.x, T.z, 55, 150), s = l[(Math.random() * l.length) | 0]; if (s && s.r.len > 24 && !s.r.shut && this.clear(s.x, s.z, 12) && this.hidden(s, dist2(s, T))) { const k = Math.random(); this.launch(k < 0.27 ? 'bike' : k < 0.48 ? 'auto' : k < 0.58 ? 'taxi' : k < 0.86 || s.r.c ? 'car' : 'bus', s, 'road', { v: k < 0.27 ? rand(10, 15) : rand(8.5, 12.5) }); } }
-    else if (still < q[1]) { const l = spots(T.x, T.z, 30, 120).filter((s) => s.r.c > 0 && s.r.w > 6.5), s = l[(Math.random() * l.length) | 0]; if (s && this.hidden(s, dist2(s, T))) { const sd = Math.random() < 0.5 ? 1 : -1, o = s.r.w / 2 - 1.15, x = s.x - s.fz * o * sd, z = s.z + s.fx * o * sd; if (this.clear(x, z, 6) && !G.city.nearPlace(x, z, 7) && s.s > 12 && s.s < s.r.len - 12) this.make(Math.random() < 0.42 ? 'bike' : Math.random() < 0.35 ? 'auto' : 'car', x, z, Math.atan2(-s.fx * -sd, -s.fz * -sd)); } }
+    if (run < q[0]) { const l = spots(T.x, T.z, 55, 150), s = l[(Math.random() * l.length) | 0]; if (s && s.r.len > 24 && !s.r.shut && this.clear(s.x, s.z, 12) && this.hidden(s, dist2(s, T))) { const k = Math.random(), kind = k < 0.15 ? 'bike' : k < 0.28 ? 'scooter' : k < 0.48 ? 'auto' : k < 0.59 ? 'taxi' : k < 0.79 || s.r.w < 6.5 ? 'car' : k < 0.85 || s.r.c || s.r.w < 8.5 ? 'fast' : k < 0.93 ? 'bus' : 'lorry'; this.launch(kind, s, 'road', { v: rand(...VEL[kind]) }); } }
+    else if (still < q[1]) { const l = spots(T.x, T.z, 30, 120).filter((s) => s.r.c > 0 && s.r.w > 6.5), s = l[(Math.random() * l.length) | 0]; if (s && this.hidden(s, dist2(s, T))) { const sd = Math.random() < 0.5 ? 1 : -1, o = s.r.w / 2 - 1.15, x = s.x - s.fz * o * sd, z = s.z + s.fx * o * sd; if (this.clear(x, z, 6) && !G.city.nearPlace(x, z, 7) && s.s > 12 && s.s < s.r.len - 12) this.make(any(['bike', 'bike', 'scooter', 'scooter', 'auto', 'auto', 'car', 'car', 'car', 'taxi', 'fast', 'bike']), x, z, Math.atan2(-s.fx * -sd, -s.fz * -sd)); } }
     if (G.peds.length < q[2]) { const l = spots(T.x, T.z, 24, 80), s = l[(Math.random() * l.length) | 0], sd = Math.random() < 0.5 ? 1 : -1; if (s) { const p = pavement(s, sd); if (onLand(p) && !G.city.hit(p.x, p.z, 1, 0.3) && this.hidden(p, dist2(p, T) + 40)) G.peds.push(new Ped(G, s, sd)); } }
   }
   /** The driver gets out and runs. */
   driver(s, c) { const G = this.G, p = new Ped(G, s, 1); p.p.set(c.p.x + c.f.z * 1.9, 0, c.p.z - c.f.x * 1.9); G.peds.push(p); return p; }
   /** A police jeep comes from a street away. */
-  police() { const G = this.G, T = G.pl.p, l = spots(T.x, T.z, 70, 140).filter((s) => s.r.c < 2), s = l[(Math.random() * l.length) | 0]; if (!s || !this.clear(s.x, s.z, 9) || !this.hidden(s, dist2(s, T))) return null; const c = this.launch('police', s, 'hunt', { v: 24, crew: G.level > 3 ? 3 : 2 }); return c; }
+  police() { const G = this.G, T = G.pl.p, l = spots(T.x, T.z, 70, 140).filter((s) => s.r.c < 2), s = l[(Math.random() * l.length) | 0]; if (!s || !this.clear(s.x, s.z, 9) || !this.hidden(s, dist2(s, T))) return null; const c = this.launch('police', s, 'hunt', { v: G.level > 3 ? 28 : 24, crew: G.level > 3 ? 3 : 2 }); return c; }
 }

@@ -1,7 +1,7 @@
 // The real map in numbers: distance to the nearest road edge for every square metre, walls you can bump into, and routes along the streets.
-import MAP from './map.json';
+import { MAP } from './cities.js';
 import { rng } from './util.js';
-export const B = MAP.B, KERB = 0.18, WX = 3020, WZ = 2060, OX = (B.x0 + B.x1) / 2, OZ = (B.z0 + B.z1) / 2, GX = OX - WX / 2, GZ = OZ - WZ / 2, NAMES = MAP.names, FAR = 12;
+export const B = MAP.B, KERB = 0.18, WX = Math.ceil(B.x1 - B.x0) + 20, WZ = Math.ceil(B.z1 - B.z0) + 20, OX = (B.x0 + B.x1) / 2, OZ = (B.z0 + B.z1) / 2, GX = OX - WX / 2, GZ = OZ - WZ / 2, NAMES = MAP.names, FAR = 12;
 /** Roads: a, b = end junctions, n = name number, c = class (0 main .. 2 lane), one = one-way, w = width, p = points, L = running length. */
 export const NODES = MAP.nodes.map(([x, z]) => ({ x: x / 10, z: z / 10, r: [] }));
 export const ROADS = MAP.roads.map(([a, b, n, c, one, w, q], id) => { const p = [], L = [0]; for (let i = 0; i < q.length; i += 2) p.push({ x: q[i] / 10, z: q[i + 1] / 10 }); for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)); const r = { id, a, b, n, name: n < 0 ? '' : NAMES[n][0], kn: n < 0 ? '' : NAMES[n][1], c, one: !!one, w: w / 10, p, L, len: L.at(-1) }; NODES[a].r.push(r); NODES[b].r.push(r); return r; });

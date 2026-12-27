@@ -1,8 +1,11 @@
 // A heavy single-cylinder motorcycle of the 1960s. Same shape of object as makeCar(), so Car can drive it.
 import * as THREE from 'three';
 import { Batch, V } from './util.js';
+import { copyOf, pattern } from './copies.js';
 const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), grp = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
-export function makeBike(color = 0x1d3a2a) {
+export function makeBike(color = 0x1d3a2a) { const P = pattern('bike', buildBike), paint = P.paint.clone(); paint.color.set(color); return copyOf(P, new Map([[P.paint, paint]])); }
+function buildBike() {
+  const color = 0xffffff;
   const root = new THREE.Group(), body = grp(root), b = new Batch(), paint = std({ metalness: 0.5, roughness: 0.25 }), chrome = std({ metalness: 0.75, roughness: 0.28 }), dark = std({ roughness: 0.7 }), CR = 0xb9c0c2, IR = 0x23282b, GOLD = 0xb08a3a;
   const blob = (mat, x, y, z, sx, sy, sz, c, rx = 0) => { const m = new THREE.Matrix4().makeRotationX(rx).scale(V(sx, sy, sz)); m.setPosition(x, y, z); b.addM(new THREE.SphereGeometry(1, 26, 18), mat, m, c); };
   // frame, tank, seats, side boxes
@@ -22,9 +25,10 @@ export function makeBike(color = 0x1d3a2a) {
   for (const s of [-1, 1]) { k.limb(chrome, V(s * 0.085, 0, 0), V(s * 0.085, 0.3, 0.12), 0.024, 0.024, CR, 10).limb(dark, V(s * 0.085, 0.3, 0.12), V(s * 0.085, 0.66, 0.26), 0.032, 0.032, IR, 10).limb(chrome, V(0, 0.68, 0.26), V(s * 0.17, 0.74, 0.24), 0.013, 0.013, CR, 8).limb(chrome, V(s * 0.17, 0.74, 0.24), V(s * 0.35, 0.73, 0.36), 0.013, 0.013, CR, 8).limb(dark, V(s * 0.26, 0.735, 0.3), V(s * 0.37, 0.728, 0.375), 0.02, 0.02, 0x0c0c0c, 8).limb(chrome, V(s * 0.3, 0.74, 0.3), V(s * 0.36, 0.9, 0.24), 0.005, 0.005, CR, 5); k.add(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 18), chrome, s * 0.37, 0.93, 0.24, CR, Math.PI / 2); }
   k.add(new THREE.SphereGeometry(0.105, 22, 14), paint, 0, 0.58, 0.12, color); k.add(new THREE.TorusGeometry(0.098, 0.012, 8, 26), chrome, 0, 0.575, 0.045, CR); guard(0, 0.6, 1.9, k, 0); k.build(f);
   const lamp = (c, q) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c).multiplyScalar(q) }), on = lamp([1, 0.9, 0.68], 6), red = lamp([1, 0.03, 0.02], 7), off = new THREE.MeshStandardMaterial({ color: 0x3a3a38, metalness: 0.4, roughness: 0.2 }), hl = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 10), off), tl = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 8), off); hl.scale.z = 0.45; hl.position.set(0, 0.575, 0.045); f.add(hl); tl.position.set(0, 0.645, 0.985); body.add(tl);
-  return { root, body, wheels, spikes: grp(root), lights(v) { hl.material = v ? on : off; tl.material = v ? red : off; } };
+  return { root, body, wheels, spikes: grp(root), paint, hl: [hl], tl: [tl], on, off, red, dull: off };
 }
 /** Overrides the walking pose with hands on the bars and knees round the tank. */
-export function poseRider(h, steer) {
+export function poseRider(h, steer, kind) {
+  if (kind === 'scooter') { h.body.position.y = 0.95; h.body.rotation.set(-0.06, 0, 0); h.head.rotation.set(0.04, -steer * 0.6, 0); h.legs.forEach((l, i) => { l.hip.rotation.set(1.3, 0, (i ? 1 : -1) * 0.1); l.knee.rotation.x = -1.12; }); h.arms.forEach((a, i) => { a.sh.rotation.set(0.82 + (i ? 1 : -1) * steer * 0.25, 0, (i ? 1 : -1) * 0.1); a.el.rotation.x = 0.6; }); return; }
   h.body.position.y = 0.92; h.body.rotation.set(-0.24, 0, 0); h.head.rotation.set(0.16, -steer * 0.6, 0); h.legs.forEach((l, i) => { l.hip.rotation.set(1.28, 0, (i ? 1 : -1) * 0.2); l.knee.rotation.x = -1.42; }); h.arms.forEach((a, i) => { a.sh.rotation.set(1.02 + (i ? 1 : -1) * steer * 0.25, 0, (i ? 1 : -1) * 0.14); a.el.rotation.x = 0.42; });
 }

@@ -20,7 +20,7 @@ export function geo(name, far = false, flip = false) {
 /** Adds a sculpt to a parent. list collects the meshes that can switch to the lighter version. */
 export function part(parent, name, mat, { at = [0, 0, 0], ry = 0, s = 1, flip = false, list = null } = {}) { const m = new THREE.Mesh(geo(name, false, flip), mat); m.position.set(...at); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; m.userData.sc = [name, flip]; parent.add(m); if (list && dir[name].far) list.push(m); return m; }
 export const hasFar = (n) => !!dir[n]?.far;
-export function lod(m, far) { if (m.isFar === far) return; m.isFar = far; for (const o of m.lod || []) o.geometry = geo(o.userData.sc[0], far, o.userData.sc[1]); }
+export function lod(m, far) { if (m.isFar === far) return; m.isFar = far; for (const o of m.lod || []) { o.geometry = geo(o.userData.sc[0], far, o.userData.sc[1]); o.castShadow = !far; /* a soft patch under the feet is enough far away */ } }
 
 /** The puddle picture, shared by the road and its reflection. view.js paints it. */
 export const WET = { value: null };

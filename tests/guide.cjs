@@ -1,0 +1,28 @@
+// The route guide: arrows lead ahead on 40 random ways, left and right match the real streets, the pin works, and it costs little.
+const L = require('./lib.cjs'); (async () => {
+  const g = await L.open({ width: 1280, height: 720, pad: 'Xbox 360 Controller (STANDARD GAMEPAD)' }); await g.js(() => { const G = __RC; G.S.mission = 8; G.ui.a_continue(); G.manual = true; G.immune = true; });
+  const r = await g.js(() => {
+    const G = __RC, D = G.guide, M = G.map, T = G.THREE, m = new T.Matrix4(), f = new T.Vector3(), bad = [], step = () => { G.tick(1 / 60); G.input.end(); G.ui.update(1 / 60); }, say = (t) => bad.length < 12 && bad.push(t); let routes = 0, arrows = 0, turns = 0, wrong = 0;
+    if (D.m.count || document.querySelector('#turn.show')) say('arrows without a target');
+    for (let k = 0; k < 40; k++) {
+      const all = M.spots(0, -200, 0, 900).filter((s) => !s.r.shut), a = all[Math.random() * all.length | 0], b = all[Math.random() * all.length | 0]; if (Math.hypot(a.x - b.x, a.z - b.z) < 120) { k--; continue; } G.pl.p.set(a.x, 0, a.z); D.pin({ x: b.x, z: b.z }); D.update(1 / 60); if (!D.l) { say('no way ' + k); continue; } routes++;
+      const s0 = D.at.s; if (D.len - s0 > 30 && !D.m.count) say('no arrows ' + k); let first = null; for (let i = 0; i < D.m.count; i++) { D.m.getMatrixAt(i, m); const p = new T.Vector3().setFromMatrixPosition(m); f.set(0, 0, -1).transformDirection(m); let s = 0, bd = 1e9; for (let q = Math.max(0, s0 - 20); q < Math.min(D.len, s0 + 90); q += 1) { const w = D.along(q), d = Math.hypot(w.x - p.x, w.z - p.z); if (d < bd) { bd = d; s = q; } } arrows++; const w = D.along(s + 2), v = D.along(Math.max(0, s - 2)), l = Math.hypot(w.x - v.x, w.z - v.z) || 1; if (s < s0 + 3 || bd > 2) say(`arrow off the way ${k}: ${bd.toFixed(1)} m beside, ${(s - s0).toFixed(1)} m ahead`); if (l > 3 && (f.x * (w.x - v.x) + f.z * (w.z - v.z)) / l < 0.3) say('arrow points back ' + k); first ??= s; }
+      /* walk the drawn way past each turn and measure on which side it went */
+      for (const t of D.turns) { const p = D.along(t.s - 9), q = D.along(t.s), e = D.along(t.s + 9), x = q.x - p.x, z = q.z - p.z, c = x * (e.z - q.z) - z * (e.x - q.x); turns++; if ((c > 0) !== (t.a < 0)) { wrong++; say(`turn ${k} says ${t.a < 0 ? 'right' : 'left'}, cross ${c.toFixed(1)}`); } }
+    }
+    /* a pin is reached and goes away; a second click on it clears it */
+    const s = M.spots(G.pl.p.x, G.pl.p.z, 60, 200)[0]; D.pin(s); if (!G.way) say('pin not set'); G.pl.p.set(s.x + 3, 0, s.z); step(); if (G.way) say('pin not cleared on arrival'); step(); if (D.m.count) say('arrows left after arrival');
+    G.menu('map'); G.ui.map(); G.ui.pinAt(0.5, 0.5); if (!G.way) say('map click'); if (document.querySelector('[data-a=unpin]').hidden) say('no clear button'); G.ui.a_unpin(); if (G.way) say('clear button'); G.resume();
+    /* the controller: a button wakes it, the stick moves the cross, button 0 pins, the D-pad goes back to the buttons */
+    const fr = () => G.pad.poll(1 / 60), tap = (i) => { P.b[i] = 1; fr(); P.b[i] = 0; fr(); }; tap(3); G.menu('map'); G.ui.map(); fr(); P.a[0] = 1; for (let i = 0; i < 40; i++) fr(); P.a[0] = 0; fr(); const cu = G.ui.cur; if (!cu || document.querySelector('#cur').style.display !== 'block') say('no cross'); else { tap(0); if (!G.way) say('controller pin'); if (G.mode !== 'map') say('button 0 closed the map'); tap(0); if (G.way) say('second press on the pin did not clear it'); } tap(13); if (G.ui.cur) say('D-pad did not leave the cross'); if (!document.querySelector('#panel .sel')) say('no button marked'); G.guide.pin(null); G.resume(); G.pad.use(false);
+    /* on water: one straight line, arrows just above the surface */
+    const bt = G.cars.find((c) => c.kind === 'boat'); if (!bt) say('no boat'); else { G.pl.p.copy(bt.p); G.enter(bt); G.jack?.stop?.(); const k = G.map.PLACES.docks.map((d) => d.boat).sort((p, q) => Math.hypot(q.x - bt.p.x, q.z - bt.p.z) - Math.hypot(p.x - bt.p.x, p.z - bt.p.z))[0]; D.pin(k); D.update(1 / 60); if (!D.wet || D.l.length !== 2) say('no straight way on water'); if (!D.m.count) say('no arrows on water'); G.exit(true); D.pin(null); }
+    /* leaving the way brings a new one soon */
+    const a = M.spots(0, 0, 0, 200)[0], far = M.spots(0, 0, 600, 800)[0]; G.pl.p.set(a.x, 0, a.z); D.pin(far); const old = D.l, off = M.spots(a.x, a.z, 100, 160).sort((p, q) => { const d = (o) => Math.min(...D.l.map((w) => Math.hypot(w.x - o.x, w.z - o.z))); return d(q) - d(p); })[0]; G.pl.p.set(off.x, 0, off.z); let n = 0; while (D.l === old && n < 120) { step(); n++; } if (n > 60) say('new way after ' + n + ' steps');
+    D.pin(far); let t0 = performance.now(); for (let i = 0; i < 3000; i++) { G.t += 1 / 60; D.update(1 / 60); } const cost = (performance.now() - t0) / 3000; t0 = performance.now(); for (let i = 0; i < 40; i++) D.plan(); const plan = (performance.now() - t0) / 40; if (cost > 0.3) say('slow');
+    /* running for 3 s, and feet per second */
+    G.guide.pin(null); G.pl.p.set(a.x, 0, a.z); G.yaw = Math.atan2(-a.fx, -a.fz); G.input.keys.add('KeyW'); G.input.keys.add('ShiftLeft'); for (let i = 0; i < 60; i++) step(); const v = G.pl.speed, ph = G.pl.phase; for (let i = 0; i < 60; i++) step(); G.input.keys.clear();
+    return { routes, arrows, turns, wrong, replan: n, cost: cost.toFixed(4) + ' ms', plan: plan.toFixed(2) + ' ms', run: v.toFixed(1), steps: ((G.pl.phase - ph) / Math.PI).toFixed(1) + '/s', bad };
+  });
+  console.log(JSON.stringify(r, null, 1)); const e = g.errs.filter((x) => !/GPU stall|GL Driver/i.test(x)); if (e.length) console.log(e); console.log(r.bad.length || e.length ? 'FAIL' : 'ALL PASS'); await g.b.close();
+})().catch((e) => { console.log('FAIL', e.message.slice(0, 600)); process.exit(1); });

@@ -5,3 +5,12 @@
 - **three.js:** MIT License.
 
 All gangs, people, shops, the bank and every event in the game are invented. Only the names of roads and parks are real.
+
+## Sounds and voices (0.3.0)
+
+- Car engine, car doors and punches: "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Changed here: converted to mono MP3 and renamed.
+- Kannada street voices: computer voices (Microsoft neural voices), lines written for this game. The texts are in `art/voice/lines.json`.
+
+## Film posters (0.3.0)
+
+The wall posters are new drawings made for this game as a tribute to Kannada films up to 1984. They copy no original poster and show no real person. The film titles belong to their owners. Lettering uses fonts under the SIL Open Font License, kept in `art/fonts`.

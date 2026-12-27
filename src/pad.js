@@ -50,7 +50,7 @@ export class Pad {
   key(e) { return e.id || `${e.dataset.a}:${e.dataset.v || ''}`; }
   mark(e) { document.querySelectorAll('.sel').forEach((q) => q !== e && q.classList.remove('sel')); this.sel = e; if (e) { e.classList.add('sel'); this.last = this.key(e); this.lastI = this.items().indexOf(e); e.scrollIntoView({ block: 'nearest' }); } }
   menu(dt, hit, down) {
-    const G = this.G, l = this.items(); if (!l.length) return; const h = document.querySelector('#panel h2')?.textContent || G.mode;
+    if (this.G.mode === 'map' && this.G.ui.mapPad(dt, this.L, hit, down)) return; const G = this.G, l = this.items(); if (!l.length) return; const h = document.querySelector('#panel h2')?.textContent || G.mode;
     if (!this.sel?.isConnected || !l.includes(this.sel)) { const same = h === this.head; this.mark((same && (l.find((e) => this.key(e) === this.last) || l[Math.min(this.lastI ?? 0, l.length - 1)])) || (G.mode === 'pick' ? l.find((e) => e.dataset.a === 'pickgo') : l[0])); } this.head = h;
     const x = this.L.x, y = this.L.y, d = down[12] || y < -0.6 ? 'u' : down[13] || y > 0.6 ? 'd' : down[14] || x < -0.6 ? 'l' : down[15] || x > 0.6 ? 'r' : ''; if (d !== this.dir) { this.dir = d; this.rep = 0.38; if (d) this.go(d, l); } else if (d && (this.rep -= dt) < 0) { this.rep = 0.12; this.go(d, l); }
     if (hit[0]) { if (this.sel.tagName === 'INPUT') this.sel.focus(); else this.sel.click(); return; } if (hit[8] && G.mode === 'map') { G.resume(); return; } if (hit[9] && ['pause', 'map', 'shop', 'safe'].includes(G.mode)) { G.resume(); return; }
