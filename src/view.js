@@ -15,6 +15,8 @@ const VERT = 'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy
 const NOISE = 'float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}';
 export const QUALITY = { high: { ao: 12, pr: 1.5, mirror: 0.5, bloom: 1, msaa: 2, shadow: 2048, lamps: 5 }, medium: { ao: 8, pr: 0.72, mirror: 0.3, bloom: 1, msaa: 2, shadow: 1024, lamps: 5 }, low: { pr: 0.62, mirror: 0, bloom: 0, msaa: 0, shadow: 0, lamps: 5 } };
 
+/* A pixel outside a lamp's cone skips that lamp. On small graphics chips this halves the cost of a street. */
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/(getPointLightInfo|getSpotLightInfo)([\s\S]*?)RE_Direct\(/g, '$1$2if ( directLight.visible ) RE_Direct(');
 export class View {
   constructor(canvas) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -108,6 +110,7 @@ export class View {
     this.fogC.copy(this.night).lerp(this.dawnC, this.dawn); this.scene.fog.color.copy(this.fogC).addScalar(this.flash * 0.1); this.scene.fog.density = 0.0105 - this.dawn * 0.005; for (const m of [city.skyMat]) { m.uniforms.fog.value.copy(this.scene.fog.color); m.uniforms.flash.value = this.flash; m.uniforms.dawn.value = this.dawn; }
     this.hemi.intensity = (inside ? 0.4 : 1.15) + this.flash * 3 + this.dawn * 2; this.scene.environmentIntensity = (inside ? 0.35 : 0.8) + this.dawn * 1.5 + this.flash * 2; this.hemi.color.set(0x6d8794).lerp(new THREE.Color(0xffc8a0), this.dawn); this.moon.intensity = 1.05 + this.flash * 4 + this.dawn * 1.5; this.moon.color.set(0x9fbccc).lerp(new THREE.Color(0xffa060), this.dawn);
     const sx = Math.round(p.x / 2) * 2, sz = Math.round(p.z / 2) * 2; this.moon.target.position.set(sx, 0, sz); this.moon.position.copy(this.moonDir).multiplyScalar(65).add(this.moon.target.position);
+    if (city.roomLight) { this.room.position.copy(city.roomLight); this.room.intensity = 24; }
     this.flash = damp(this.flash, 0, 7, dt); this.hurt = damp(this.hurt, 0, 1.6, dt); this.shake = damp(this.shake, 0, 5, dt); this.rainM.visible = this.spl.visible = !inside && this.dawn < 0.7; this.spl.material.uniforms.t.value = t % 500; this.spl.material.uniforms.c.value.copy(this.cam.position); this.spl.material.uniforms.s.value = innerHeight * this.r.getPixelRatio(); this.rainM.material.uniforms.t.value = t % 1000; this.rainM.material.uniforms.c.value.copy(this.cam.position); if (this.mirror) { this.mirror.visible = !inside; this.mirror.material.uniforms.t.value = t % 1000; this.mirror.material.uniforms.wet.value = 1 - this.dawn; }
     if (this.q.shadow) { this.moon.shadow.autoUpdate = false; this.moon.shadow.needsUpdate = (this.fr = (this.fr || 0) + 1) % 4 === 0; this.beam.shadow.autoUpdate = false; this.beam.shadow.needsUpdate = this.fr % 2 === 1; } // spread the shadow work over frames
     // the five nearest working lamps get real lights; the rest keep their painted glow

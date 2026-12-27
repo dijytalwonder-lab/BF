@@ -10,3 +10,4 @@ android/keystore.properties
 *.jks
 *.keystore
 *.log
+android/app/src/main/assets/public/

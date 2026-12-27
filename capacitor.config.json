@@ -1,6 +1,6 @@
 {
-  "appId": "com.dijytal.raatcity",
-  "appName": "Raat City",
+  "appId": "com.dijytal.bengalurumafia",
+  "appName": "Bengaluru Mafia",
   "webDir": "dist",
   "backgroundColor": "#05080a",
   "android": { "allowMixedContent": false },
