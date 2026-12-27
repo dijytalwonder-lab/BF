@@ -1,3 +1,5 @@
+// Tests give way to everything else on the PC. Speed tests (drive, ab) need the normal priority, so they keep it.
+if (!/(drive|ab)\.cjs$/.test(process.argv[1] || '') && !process.env.FULL) try { require('os').setPriority(10); } catch { /* not allowed here: run as usual */ }
 // Drives the real play.html in headless Chrome over a pipe: no server, no port, sound muted.
 const path = require('path'), pp = require('C:/New game/EternalGuardian/node_modules/puppeteer-core');
 exports.open = async (o = {}) => {

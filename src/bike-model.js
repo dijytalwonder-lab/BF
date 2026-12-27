@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Batch, V } from './util.js';
 import { copyOf, pattern } from './copies.js';
 const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), grp = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
-export function makeBike(color = 0x1d3a2a) { const P = pattern('bike', buildBike), paint = P.paint.clone(); paint.color.set(color); return copyOf(P, new Map([[P.paint, paint]])); }
+export function makeBike(color = 0x1d3a2a) { const P = pattern('bike', buildBike), paint = P.paint.clone(); paint.color.set(color); return { ...copyOf(P, new Map([[P.paint, paint]])), paint }; }
 function buildBike() {
   const color = 0xffffff;
   const root = new THREE.Group(), body = grp(root), b = new Batch(), paint = std({ metalness: 0.5, roughness: 0.25 }), chrome = std({ metalness: 0.75, roughness: 0.28 }), dark = std({ roughness: 0.7 }), CR = 0xb9c0c2, IR = 0x23282b, GOLD = 0xb08a3a;

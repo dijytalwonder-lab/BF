@@ -14,3 +14,7 @@ All gangs, people, shops, the bank and every event in the game are invented. Onl
 ## Film posters (0.3.0)
 
 The wall posters are new drawings made for this game as a tribute to Kannada films up to 1984. They copy no original poster and show no real person. The film titles belong to their owners. Lettering uses fonts under the SIL Open Font License, kept in `art/fonts`.
+
+## Music (0.4.0)
+
+All radio songs and the score were composed for this game in code (`art/music/`). They copy no existing song. The five radio stations and their hosts are invented.

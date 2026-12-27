@@ -1,0 +1,53 @@
+// Tricks on wheels and on foot feed one combo meter. Money and respect are banked when the chain runs out; a crash loses it.
+import { clamp, damp } from './util.js';
+import { launch } from './fly.js';
+const rs = (v) => '₹' + v.toLocaleString('en-IN'), HOLD = 5.5, CAP = 600, NAMES = { near: 'Near misses', wrong: 'Wrong way', drift: 'Drifts', air: 'Long jumps', wheel: 'Wheelies', flat: 'Flat out', leap: 'Jumped out', head: 'Headshots', row: 'Kills in a row', clean: 'Hits untouched' };
+/** The nearest point of one road: which way it runs and how far to the right of its middle p is. */
+const lane = (r, p) => { let best = null, bd = 1e9; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, k = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / l2, 0, 1), x = p.x - a.x - dx * k, z = p.z - a.z - dz * k, d = x * x + z * z; if (d < bd) { bd = d; const l = Math.sqrt(l2); best = { fx: dx / l, fz: dz / l, o: x * -dz / l + z * dx / l }; } } best.d = Math.sqrt(bd); return best; };
+export class Stunts {
+  static id = 'stunts'; static save = { best: 0, n: {}, slow: true, wheel: 0, jump: 0 };
+  constructor(G) {
+    this.G = G; this.zero(); this.lt = 0; this.slowT = 0;
+    this.e = G.mods.el('<b></b><i></i><span></span><div><u></u></div>', ''); this.e.id = 'combo'; const st = document.createElement('style'); st.textContent = '#hud>#combo{right:22px;top:148px;text-align:right;opacity:0;transition:opacity .25s;line-height:1.05}#hud>#combo.show{opacity:1}#combo b{display:inline-block;font-size:44px;color:#ffcf6b;font-style:italic;transform-origin:100% 60%}#combo.pop b{animation:cpop .22s}#combo i{font-style:normal;font-size:19px;color:#fff;margin-left:10px}#combo span{display:block;font-size:15px;color:#ffe2b0;margin-top:2px}#combo div{height:3px;width:150px;margin:6px 0 0 auto;background:#fff3}#combo u{display:block;height:3px;background:#ffb347;transform-origin:100% 0}#combo.lost b,#combo.lost i,#combo.lost span{color:#ff5a44}.touch #hud>#combo{right:204px;top:172px}.touch #combo b{font-size:26px}.touch #combo i{font-size:15px}.touch #combo span{font-size:12px}.touch #combo div{width:90px}@keyframes cpop{0%{transform:scale(1.45)}100%{transform:none}}'; document.head.append(st);
+    G.on('crash', ({ im }) => { if (im > 5) this.lose(); }); G.on('dead', () => this.lose()); G.on('jump', ({ d }) => { this.x.jump = Math.max(this.x.jump, Math.round(d)); this.add('air', 10 + d * 0.8, `LONG JUMP ${Math.round(d)} m`); });
+    G.on('hit', ({ f, from }) => { if (from !== G.pl.p || f.police) return; this.fightT = G.t; this.hits++; if (this.hits % 5 === 0) this.add('clean', 6 + this.hits, `${this.hits} HITS, NOT A SCRATCH`); else if (this.pts) this.t = HOLD; });
+    G.on('headshot', ({ f }) => { if (!f.police) this.add('head', 14, 'HEADSHOT'); });
+    G.on('kill', ({ f }) => { if (f.police) return; this.row = G.t - this.rowT < 12 ? this.row + 1 : 1; this.rowT = G.t; if (this.row > 1) this.add('row', 6 + this.row * 5, ['', '', 'TWO IN A ROW', 'THREE IN A ROW', 'FOUR IN A ROW'][this.row] || `${this.row} IN A ROW. SIT DOWN, GURU`); if (this.row > 1 && !G.foes.some((q) => q !== f && q.alive && !q.police && q.state === 'chase' && Math.hypot(q.p.x - f.p.x, q.p.z - f.p.z) < 45)) this.slow(); });
+    G.on('hurt', () => { this.hits = 0; if (!G.car && this.n > 2) { this.n = Math.ceil(this.n / 2); this.put(); } });
+  }
+  get x() { return this.G.S.x.stunts; }
+  get mult() { return Math.min(8, 1 + (this.n - 1) * 0.5); }
+  zero() { this.pts = this.n = this.t = 0; this.hits = this.row = 0; this.rowT = this.fightT = -99; this.w = this.wk = 0; this.dr = this.wr = this.fl = 0; this.pass = new Map(); }
+  reset() { this.zero(); this.slowT = 0; this.G.timeK = 1; if (this.e) this.e.classList.remove('show', 'lost'); }
+  slow() { if (this.x.slow && this.slowT <= 0) { this.slowT = 0.5; this.G.timeK = 0.35; } }
+  /** One trick more: the chain grows and the clock starts again. */
+  add(kind, v, name) { const X = this.x; X.n[kind] = (X.n[kind] || 0) + 1; if (this.lost > 0) { this.lost = 0; this.e.classList.remove('lost'); } this.pts += v; this.n++; this.t = HOLD; this.G.sound.tone(520 + Math.min(this.n, 12) * 55, 560 + Math.min(this.n, 12) * 55, 0.09, 0.07, 'triangle'); this.G.emit('stunt', { kind, v }); this.put(name); }
+  put(name) { const e = this.e; e.children[0].textContent = 'x' + this.mult; e.children[1].textContent = '+' + this.worth; if (name) e.children[2].textContent = name; e.classList.add('show'); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
+  get worth() { return Math.min(CAP, Math.round(this.pts * this.mult / 10) * 10); }
+  bank() { const G = this.G, v = this.worth, n = this.n; this.pts = this.n = 0; this.e.classList.remove('show'); if (v < 20) return; const X = this.x, got = G.pay(v, 'combo'); G.emit('respect', { v: Math.max(1, Math.round(v / 20)), why: 'combo' }); G.emit('combo', { v, n }); const best = v > X.best; if (best) X.best = v; if (n > 1 || v > 60) { G.ui.toast(`${best && n > 2 ? 'BEST COMBO YET' : 'COMBO'}  +${rs(got)}`); G.sound.cash(); } }
+  lose() { this.dr = this.wr = this.fl = 0; this.hits = 0; if (!this.n) return; const big = this.worth >= 60; this.pts = this.n = 0; this.e.classList.add('lost'); this.e.children[2].textContent = big ? 'CRASHED. ALL GONE' : ''; this.lost = 1.3; if (big) this.G.sound.bad(); }
+  /** The second quick press of "get out" at speed: over the side. A held or hammered key does nothing. */
+  leap(c) { const G = this.G, d = G.t - this.lt; this.lt = G.t; if (c.kind === 'boat' || c.air || d < 0.13) return false; if (d > 0.75) { G.ui.toast('TOO FAST. PRESS AGAIN TO JUMP OUT'); return true; } const v = c.v.clone(), s = c.speed; G.exit(true); G.pl.v.set(v.x * 0.5, 0, v.z * 0.5); launch(G.pl, v.x * 0.75, 4 + s * 0.08, v.z * 0.75); G.damage(Math.min(G.pl.hp - 5, 3 + (s - 7) * 0.8), 'crash'); this.add('leap', 14 + s * 0.7, 'JUMPED OUT'); this.lt = 0; return true; }
+  tick(dt) {
+    const G = this.G, c = G.car, I = G.input; if (this.slowT > 0) { this.slowT -= Math.max(dt / (G.timeK || 1), 1 / 144); if (this.slowT <= 0) G.timeK = 1; } if (this.lost > 0 && (this.lost -= dt) <= 0) this.e.classList.remove('show', 'lost');
+    if (this.n) { const hold = (c && c.air) || G.pl.air || G.jack.on; if (!hold) this.t -= dt * (this.t < 1.5 ? 0.75 : 1); if (this.t <= 0) this.bank(); }
+    if (!c || c.kind === 'boat' || c.hp <= 0) { this.wk = 0; this.dr = this.wr = this.fl = 0; if (this.pass.size) this.pass.clear(); return; } this.wheelie(dt, c, I); const v = c.speed, f = c.f;
+    if (c.air && c.airT > 0.42 && v > 21 && c.airT - dt <= 0.42 && c.p.y > 1.4) this.slow();
+    /* sliding: counted while it lasts, paid when it ends */
+    if (c.skid > 0.42 && v > 7 && !c.air) { this.dr += dt; if (this.n) this.t = Math.max(this.t, 2); } else if (this.dr) { if (this.dr > 0.7) this.add('drift', 6 + this.dr * 9, `DRIFT ${this.dr.toFixed(1)} s`); this.dr = Math.max(0, this.dr > 0.7 ? 0 : this.dr - dt * 2); }
+    /* the whole engine */
+    if (c.top > 20 && v > c.top * 0.9 && !c.air) { this.fl += dt; if (this.fl > 2) { this.fl = -1.5; this.add('flat', 8 + v * 0.3, `FLAT OUT  ${Math.round(v * 3.6)} KM/H`); } } else this.fl = Math.min(this.fl, 0);
+    this.lk = (this.lk || 0) - dt; if (this.lk < 0) { this.lk = 0.2; const r = G.road; this.bad = false; if (v > 11 && r?.p) { const q = lane(r, c.p), k = q.fx * f.x + q.fz * f.z; if (q.d < r.w / 2 + 1 && Math.abs(k) > 0.6) this.bad = r.one ? k < 0 : q.o * Math.sign(k) > 1.1; } }
+    if (this.bad) { this.wr += dt; if (this.wr > 2.6) { this.wr = 0; this.add('wrong', 12, 'WRONG SIDE OF THE ROAD'); } } else this.wr = Math.max(0, this.wr - dt * 2);
+    /* a car passed with a hand's width between: paid a moment later, if nothing touched */
+    if (v > 11) for (const o of G.cars) { if (o === c || (o.nm || 0) > G.t || (!o.ai && o.speed < 3)) continue; const x = o.p.x - c.p.x, z = o.p.z - c.p.z; if (x > 9 || x < -9 || z > 9 || z < -9) continue; const al = Math.abs(x * f.x + z * f.z), la = Math.abs(x * -f.z + z * f.x) - c.R - o.R; if (al < c.K[0] + o.K[0] * 0.8 && la > 0.02 && la < 0.95 && Math.abs(o.p.y - c.p.y) < 1) { o.nm = G.t + 4; this.pass.set(o, G.t + 0.35); } }
+    for (const [o, t] of this.pass) if ((o.hitT || 0) > G.t) this.pass.delete(o); else if (G.t > t) { this.pass.delete(o); const face = o.f.x * f.x + o.f.z * f.z < -0.4; this.add('near', (face ? 15 : 9) + v * 0.15, face ? 'HEAD-ON, MISSED BY A HAIR' : 'NEAR MISS'); }
+  }
+  /** Gas and brake together (or stick pulled back on a controller) lifts the front wheel of a motorcycle. */
+  wheelie(dt, c, I) { const P = I.pad, gas = P?.on ? P.rt > 0.4 : I.down('KeyW', 'ArrowUp', 'Gas'), pull = P?.on ? P.L.y > 0.6 : I.down('KeyS', 'ArrowDown', 'Brake'), on = c.bike && !c.air && gas && pull && c.speed > (this.wk > 0.05 ? 4 : 6); c.wheelie = !!on; this.wk = damp(this.wk, on ? 1 : 0, on ? 3 : 7, dt); c.wk = c.bike && this.wk > 0.01 ? this.wk * 0.62 : 0; if (c.wk) { c.m.body.rotation.x = c.wk; c.m.body.position.y = Math.sin(c.wk) * 0.62; }
+    if (on) { this.w += dt; if (this.n) this.t = Math.max(this.t, 2); } else if (this.w) { if (this.w > 0.9) { this.x.wheel = Math.max(this.x.wheel, +this.w.toFixed(1)); this.add('wheel', 8 + this.w * 9, `WHEELIE ${this.w.toFixed(1)} s`); } this.w = 0; } }
+  card() { return { n: 'Stunts and combos', side: this.x.best ? rs(this.x.best) : '›', d: 'Tricks pay when you link them. Your records are here.' }; }
+  page() { const X = this.x, G = this.G, k = Object.entries(NAMES).filter(([i]) => X.n[i]); return `<h2>Stunts and combos</h2><p class="q">Link tricks before the bar runs out. Each one raises the multiplier. A crash loses the lot.</p><p>${G.word('Drift with <b>Space</b>. Motorcycle: <b>W + S</b> together lifts the front wheel. <b>F</b> twice at speed jumps out.', 'Drift with {0}. Motorcycle: gas and stick back lifts the front wheel. {3} twice at speed jumps out.', 'Motorcycle: GAS and BRAKE together lift the front wheel. EXIT twice at speed jumps out.')}</p><p class="cash">Best combo ${rs(X.best)} · Longest jump ${X.jump} m · Longest wheelie ${X.wheel} s</p>${k.length ? `<p>${k.map(([i, n]) => `${n} ${X.n[i]}`).join(' · ')}</p>` : '<p>Nothing yet. Pass a bus with a hand’s width to spare.</p>'}<div class="row"><span>Slow motion</span><button class="sm ${X.slow ? 'on' : ''}" data-a="mod" data-v="stunts:slow">${X.slow ? 'on' : 'off'}</button></div>`; }
+  act(a) { if (a === 'slow') { this.x.slow = !this.x.slow; this.G.save(); } }
+  ui() { if (this.n) this.e.querySelector('u').style.transform = `scaleX(${clamp(this.t / HOLD, 0, 1)})`; }
+}

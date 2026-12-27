@@ -1,7 +1,7 @@
 // Game controller: Xbox, PlayStation and plain USB pads. It presses the same actions as the keyboard, and moves through menus.
 import { clamp, angDiff, dist2 } from './util.js';
-const FOOT = { 0: 'ShiftLeft', 1: 'KeyC', 2: 'KeyR', 3: 'KeyF', 4: 'Prev', 5: 'Next', 7: 'Fire', 8: 'KeyM', 12: 'KeyT', 13: 'KeyG', 14: 'Prev', 15: 'Next' };
-const CAR = { 0: 'Space', 1: 'KeyH', 3: 'KeyF', 5: 'Space', 8: 'KeyM', 10: 'KeyH' };
+const FOOT = { 0: 'ShiftLeft', 1: 'KeyC', 2: 'KeyR', 3: 'KeyF', 4: 'Prev', 5: 'Next', 7: 'Fire', 8: 'KeyM', 12: 'KeyT', 13: 'KeyG', 14: 'Prev', 15: 'KeyX' };
+const CAR = { 0: 'Space', 1: 'KeyH', 2: 'KeyK', 3: 'KeyF', 5: 'Space', 8: 'KeyM', 10: 'KeyH', 14: 'KeyB' };
 const VAULT = { 0: 'KeyF', 1: 'Escape', 2: 'KeyF', 3: 'KeyF', 7: 'KeyF' };
 const XBOX = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'], SONY = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options'];
 /** Old USB pads report buttons in their own order; this is the usual one. */
@@ -29,10 +29,10 @@ export class Pad {
     let g = all.find((q) => q.index === this.idx); for (const q of all) if (q !== g && (q.buttons.some((b) => b.pressed) || (!g && q.mapping === 'standard' && Math.hypot(q.axes[0], q.axes[1]) > 0.6))) { const wake = this.idx !== q.index; g = q; this.idx = q.index; if (wake) { this.was = []; this.sony = /054c|sony|dualshock|dualsense|playstation|^wireless controller/i.test(q.id); if (this.on) this.G.ui.device(); } break; }
     if (!g) return; const G = this.G, I = G.input, s = this.read(g), down = s.b.map((x, i) => x > (i === 6 || i === 7 ? 0.35 : 0.5)), hit = down.map((d, i) => d && !this.was[i]), up = down.map((d, i) => !d && this.was[i]); this.was = down; this.L = round(...s.l); this.R = round(...s.r); this.gp = g;
     if (!this.on) { if (hit.some(Boolean) || this.L.l > 0.3 || this.R.l > 0.3) this.use(true); else return; } this.lt = s.b[6] < 0.06 ? 0 : s.b[6]; this.rt = s.b[7] < 0.06 ? 0 : s.b[7];
-    const c = G.mode === 'play' ? (G.car ? 'car' : 'foot') : G.mode === 'vault' ? 'vault' : G.mode === 'dead' ? '' : 'menu'; if (c !== this.ctx) { this.free(); this.ctx = c; this.rep = 0.35; this.dir = ''; } if (hit[1]) this.backT = performance.now(); this.rumble();
+    const c = G.mode === 'play' || (G.mode === 'game' && !document.body.classList.contains('menu')) ? (G.car ? 'car' : 'foot') : G.mode === 'vault' ? 'vault' : G.mode === 'dead' ? '' : 'menu'; if (c !== this.ctx) { this.free(); this.ctx = c; this.rep = 0.35; this.dir = ''; } if (hit[1]) this.backT = performance.now(); this.rumble();
     if (c === 'menu') { this.menu(dt, hit, down); return; } if (!c) return;
     const map = c === 'car' ? CAR : c === 'vault' ? VAULT : FOOT; for (const i of Object.keys(map)) { const k = map[i]; if (hit[i]) { I.hit.add(k); this.held.set(i, k); if (k === 'Fire') I.fire = true; else I.keys.add(k); } if (up[i] && this.held.has(i)) { this.held.delete(i); if (k === 'Fire') I.fire = false; else if (![...this.held.values()].includes(k)) I.keys.delete(k); } }
-    if (c === 'vault') return; if (hit[9]) { G.pause(); return; }
+    if (c === 'foot') { if (hit[0]) this.tapT = G.t; if (up[0] && G.t - this.tapT < 0.22) I.hit.add('Space'); } if (c === 'vault') return; if (hit[9]) { G.pause(); return; }
     /* looking round: slow near the middle, fast at the rim, and slower again while the sight is on a man */
     const near = c === 'foot' ? this.mark1() : null, w = this.R.l ** 1.7 / (this.R.l || 1) * (near && near.off < 0.07 ? 0.5 : 1) * dt / 0.0022; I.mx += this.R.x * w * 3.1; I.my += this.R.y * w * 1.9;
     if (c === 'foot') {

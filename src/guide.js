@@ -15,7 +15,7 @@ export class Guide {
   /** Works out the way from the player to the goal, and the turns on it. Called every second, and at once after a wrong turn. */
   plan() {
     const G = this.G, T = G.pl.p, Q = G.goal; this.wait = 0.5; let l = null; this.wet = false;
-    if (Q && dist2(Q, T) > 25) { if (G.car?.kind === 'boat' || G.city.isle(T)) { l = [{ x: T.x, z: T.z }, { x: Q.x, z: Q.z }]; this.wet = true; } else l = route(T, Q, !!G.car && Q !== G.mis.car?.p); }
+    if (Q && dist2(Q, T) > 25) { if (G.car?.kind === 'boat' || G.city.isle(T)) { l = [{ x: T.x, z: T.z }, { x: Q.x, z: Q.z }]; this.wet = true; } else l = route(T, Q, !!G.car && Q !== G.mis.car?.p && !(G.chap === 0 && G.mis.step < 3)); }
     this.l = l && l.length > 1 ? l : null; G.gps = this.l; this.L = []; this.turns = []; this.at = null; if (!this.l) return null; let s = 0; this.L.push(0); for (let i = 1; i < l.length; i++) this.L.push((s += Math.hypot(l[i].x - l[i - 1].x, l[i].z - l[i - 1].z))); this.len = s; this.where(); if (!this.wet) this.bends(); return this.l;
   }
   /** Point and direction s metres along the way. */

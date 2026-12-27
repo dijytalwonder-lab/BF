@@ -39,7 +39,7 @@ export function real(o = {}, { kind = 'grit', size = 0.5, bump = 0.6, rough = 0.
       .replace(NM, `${NM}\n normal=normalize(normal+normalMatrix*dB*${(bump * 2).toFixed(3)}*smoothstep(${flat ? '45.,12.' : '16.,3.'},length(vViewPosition))${m.side === 2 ? '*faceDirection' : ''});`)
       .replace(EM, `${EM}\n${sink ? 'totalEmissiveRadiance*=1.-jamb; totalEmissiveRadiance*=1.-bar;' : ''}${rim ? 'totalEmissiveRadiance*=.1+2.2*pow(1.-abs(dot(normalize(vViewPosition),normal)),2.5); totalEmissiveRadiance*=clamp(vColor.g*4.,.03,1.);' : ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${sss ? `reflectedLight.directDiffuse+=reflectedLight.directDiffuse*vec3(${sss.toFixed(2)},.02,0.);` : ''}`);
-  }; m.customProgramCacheKey = () => [kind, size, bump, rough, rim, flat, foot, sss, tone, code.length, sink?.length, sink?.slice(0, 24), m.side, vert.length].join(); return m;
+  }; m.uni = uni; m.customProgramCacheKey = () => [kind, size, bump, rough, rim, flat, foot, sss, tone, code.length, sink?.length, sink?.slice(0, 24), m.side, vert.length].join(); return m;
 }
 /* ---------- hair: cards with a strand texture ---------- */
 let strandT = null; const strands = () => (strandT ||= canvas(128, 512, (g, w, h) => { g.clearRect(0, 0, w, h); const R = rng(31); for (let i = 0; i < 120; i++) { const x = R() * w, v = 20 + R() * 60 | 0; g.strokeStyle = `rgba(${v},${v * 0.92 | 0},${v * 0.86 | 0},1)`; g.lineWidth = 0.8 + R() * 1.7; g.beginPath(); g.moveTo(x, 0); const e = h * (0.55 + R() * 0.5), q = x + (R() - 0.5) * 26; g.bezierCurveTo(x + (R() - 0.5) * 16, e * 0.3, q, e * 0.7, q + (R() - 0.5) * 18, e); g.stroke(); } }));

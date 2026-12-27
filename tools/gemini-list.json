@@ -1,0 +1,610 @@
+{
+ "checked": "2026-12-27",
+ "source": "https://ai.google.dev/gemini-api/docs/pricing",
+ "usd": {
+  "lyria-4": 0.1,
+  "lyria-3.5": 0.08,
+  "gemini-nano-banana-3 1K": 0.0336,
+  "gemini-nano-banana-3 2K": 0.0504,
+  "gemini-3.8-flash-tts": 0.0045
+ },
+ "items": [
+  {
+   "id": "music-film-1",
+   "type": "music",
+   "use": "radio station film",
+   "station": "film",
+   "title": "Male Banthu",
+   "seconds": 95,
+   "prompt": "A romantic South Indian film duet from 1981 in Kannada, man and woman, about sharing one umbrella in the rain. String section, tabla, bongos, flute answers, accordion. 104 BPM, sweet and a little shy. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-film-2",
+   "type": "music",
+   "use": "radio station film",
+   "station": "film",
+   "title": "Railway Hudugi",
+   "seconds": 95,
+   "prompt": "A cheerful South Indian film song from 1979 in Kannada, male singer with a small chorus, about a girl he sees every morning on the 6.10 passenger train. Train rhythm on brushes, clarinet, mandolin, whistling. 118 BPM. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-disco-1",
+   "type": "music",
+   "use": "radio station disco",
+   "station": "disco",
+   "title": "Cubbon Park Disco",
+   "seconds": 95,
+   "prompt": "A South Indian disco number from 1983 in Kannada and simple English, female singer, about dancing until the watchman switches off the lights. Funky bass, wah-wah guitar, string stabs, real drums, handclaps, bongos. 122 BPM. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-disco-2",
+   "type": "music",
+   "use": "radio station disco",
+   "station": "disco",
+   "title": "Helmet Beda",
+   "seconds": 95,
+   "prompt": "A comic South Indian disco funk song from 1984 in Kannada and English, male singer, about a motorcycle that never starts when a girl is watching. Slap bass, organ, brass, cowbell. 116 BPM. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-folk-1",
+   "type": "music",
+   "use": "radio station folk",
+   "station": "folk",
+   "title": "Dollu Night",
+   "seconds": 95,
+   "prompt": "A Karnataka folk song in Kannada with big dollu drums, tamate, cymbals, shehnai-like reed and a male leader answered by a village chorus, about a goat that ate the election posters. 132 BPM, loud and joyful. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-folk-2",
+   "type": "music",
+   "use": "radio station folk",
+   "station": "folk",
+   "title": "Kadala Haadu",
+   "seconds": 95,
+   "prompt": "A coastal Karnataka boat song in Kannada, one weathered male voice and rowing chorus, hand drum, wooden flute, sea wind feeling, about fish that are cleverer than the fisherman. 88 BPM. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-classical-1",
+   "type": "music",
+   "use": "radio station classical",
+   "station": "classical",
+   "title": "Rain at Midnight",
+   "seconds": 110,
+   "prompt": "Instrumental South Indian classical piece in a deep night raga: veena leads, violin answers, mridangam and ghatam, tambura drone. Slow opening, then a lively middle. New composition, no known kriti. Length 110 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-classical-2",
+   "type": "music",
+   "use": "radio station classical",
+   "station": "classical",
+   "title": "Temple Street",
+   "seconds": 100,
+   "prompt": "Instrumental nadaswaram and tavil piece as heard from a temple street far away at night, joined by violin. Bright, ceremonial, then calm. New composition. Length 100 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-bombay-1",
+   "type": "music",
+   "use": "radio station bombay",
+   "station": "bombay",
+   "title": "Last Local",
+   "seconds": 95,
+   "prompt": "A Bombay night-club song from 1980 in Hindi, smoky female voice, about missing the last local train on purpose. Jazz drums with brushes, double bass, saxophone, electric piano, congas. 96 BPM. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-bombay-2",
+   "type": "music",
+   "use": "radio station bombay",
+   "station": "bombay",
+   "title": "Meter Down",
+   "seconds": 95,
+   "prompt": "A comic Bombay taxi song from 1978 in Hindi, male singer, accordion, bongos, trumpet, car-horn rhythm played on brass, about a meter that runs faster than the taxi. 124 BPM. Length 95 seconds, with a clear ending. Original melody and original words. Real instruments of the period, warm analogue tape sound, slight hiss. No modern electronic drums, no famous tune, no imitation of any singer.",
+   "model": "lyria-4"
+  },
+  {
+   "id": "music-title",
+   "type": "music",
+   "use": "title screen",
+   "seconds": 60,
+   "prompt": "Slow and dangerous, 80 BPM: tremolo electric guitar, upright bass, brushed drums, one lonely bansuri flute, rain-soaked strings. Instrumental only. 60 seconds. Same level from first to last second, no intro and no fade, so that it loops cleanly. 1984 South Indian crime film score, analogue tape sound. Original melody.",
+   "model": "lyria-3.5"
+  },
+  {
+   "id": "music-tension",
+   "type": "music",
+   "use": "police are looking for you",
+   "seconds": 60,
+   "prompt": "Quiet suspense, 92 BPM: ticking ghatam, low analogue synth bass pulse, muted wah-wah guitar scratches, short veena notes, nothing resolves. Instrumental only. 60 seconds. Same level from first to last second, no intro and no fade, so that it loops cleanly. 1984 South Indian crime film score, analogue tape sound. Original melody.",
+   "model": "lyria-3.5"
+  },
+  {
+   "id": "music-chase",
+   "type": "music",
+   "use": "car chase and fights",
+   "seconds": 60,
+   "prompt": "Driving chase, 140 BPM: racing bongos and mridangam, funk bass, fuzz guitar, brass stabs, urgent strings. Instrumental only. 60 seconds. Same level from first to last second, no intro and no fade, so that it loops cleanly. 1984 South Indian crime film score, analogue tape sound. Original melody.",
+   "model": "lyria-3.5"
+  },
+  {
+   "id": "scold2",
+   "type": "voice",
+   "use": "better take of the present voice",
+   "lang": "Kannada",
+   "voice": "Orus",
+   "style": "street speech, not a newsreader, short and fast, outdoors, furious shouting, natural Bengaluru Kannada accent",
+   "en": "Shame on you! I am still paying the loan on this!",
+   "prompt": "ಥೂ! ನಾಚಿಕೆ ಆಗಲ್ವಾ ನಿಂಗೆ? ಇದರ ಸಾಲ ಇನ್ನೂ ತೀರಿಲ್ಲ ಕಣೋ!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "scold5",
+   "type": "voice",
+   "use": "better take of the present voice",
+   "lang": "Kannada",
+   "voice": "Kore",
+   "style": "street speech, not a newsreader, short and fast, outdoors, furious shouting, scandalised older woman, natural Bengaluru Kannada accent",
+   "en": "Are you blind? You steal from a woman, you wretch!",
+   "prompt": "ಏಯ್! ಕಣ್ಣು ಕಾಣ್ಸಲ್ವಾ? ಹೆಣ್ಣು ಮಕ್ಕಳ ಗಾಡಿ ಕದಿತೀಯಾ, ದರಿದ್ರ!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "beg1",
+   "type": "voice",
+   "use": "better take of the present voice",
+   "lang": "Kannada",
+   "voice": "Puck",
+   "style": "street speech, not a newsreader, short and fast, outdoors, terrified, begging, voice trembling, natural Bengaluru Kannada accent",
+   "en": "Brother, take my car, take my wife too, only spare me!",
+   "prompt": "ಅಣ್ಣಾ, ನನ್ನ ಕಾರು ತಗೊಳಿ, ನನ್ನ ಹೆಂಡ್ತೀನೂ ತಗೊಳಿ, ನನ್ನ ಮಾತ್ರ ಬಿಟ್ಬಿಡಿ!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "wife",
+   "type": "voice",
+   "use": "better take of the present voice",
+   "lang": "Kannada",
+   "voice": "Kore",
+   "style": "street speech, not a newsreader, short and fast, outdoors, ice-cold fury, then rising to a shout, natural Bengaluru Kannada accent",
+   "en": "What did you say? You will give me away? Wait till we get home!",
+   "prompt": "ಏನಂದ್ರಿ? ನನ್ನ ಕೊಡ್ತೀರಾ? ಮನೆಗೆ ಬನ್ನಿ, ನಿಮಗೆ ಐತೆ ಇವತ್ತು!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "cling1",
+   "type": "voice",
+   "use": "better take of the present voice",
+   "lang": "Kannada",
+   "voice": "Fenrir",
+   "style": "street speech, not a newsreader, short and fast, outdoors, shouting while being dragged by a car, out of breath, natural Bengaluru Kannada accent",
+   "en": "I will not let go! Not if it kills me!",
+   "prompt": "ಬಿಡಲ್ಲ! ಪ್ರಾಣ ಹೋದ್ರೂ ಬಿಡಲ್ಲ!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "scold1.bom",
+   "type": "voice",
+   "use": "Bombay version",
+   "lang": "Hindi",
+   "voice": "Fenrir",
+   "style": "street speech, not a newsreader, short and fast, outdoors, furious shouting, Bombay street Hindi accent",
+   "en": "Hey thief! Let go of my ride!",
+   "prompt": "अबे ओ चोर! मेरी गाड़ी छोड़!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "scold4.bom",
+   "type": "voice",
+   "use": "Bombay version",
+   "lang": "Hindi",
+   "voice": "Orus",
+   "style": "street speech, not a newsreader, short and fast, outdoors, bitter, mocking, Bombay street Hindi accent",
+   "en": "Go then, go! That thing has no brakes!",
+   "prompt": "जा जा! उस गाड़ी में ब्रेक ही नहीं है, मर!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "beg1.bom",
+   "type": "voice",
+   "use": "Bombay version",
+   "lang": "Hindi",
+   "voice": "Puck",
+   "style": "street speech, not a newsreader, short and fast, outdoors, terrified, begging, Bombay street Hindi accent",
+   "en": "Brother, take my car, take my wife too, only spare me!",
+   "prompt": "भाई, मेरी गाड़ी ले लो, मेरी बीवी भी ले लो, बस मुझे छोड़ दो!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "wife.bom",
+   "type": "voice",
+   "use": "Bombay version",
+   "lang": "Hindi",
+   "voice": "Kore",
+   "style": "street speech, not a newsreader, short and fast, outdoors, ice-cold fury, then a shout, Bombay street Hindi accent",
+   "en": "What did you say? You will give me away? Wait till we get home!",
+   "prompt": "क्या कहा? मुझे दे दोगे? घर चलो, आज तुम्हारी ख़ैर नहीं!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "cling1.bom",
+   "type": "voice",
+   "use": "Bombay version",
+   "lang": "Hindi",
+   "voice": "Fenrir",
+   "style": "street speech, not a newsreader, short and fast, outdoors, shouting while being dragged, out of breath, Bombay street Hindi accent",
+   "en": "I will not let go! Not if it kills me!",
+   "prompt": "नहीं छोड़ूँगा! जान चली जाए, नहीं छोड़ूँगा!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "scold1.mlr",
+   "type": "voice",
+   "use": "Mangaluru version",
+   "lang": "Tulu",
+   "voice": "Fenrir",
+   "style": "street speech, not a newsreader, short and fast, outdoors, furious shouting, Tulu speaker from Mangaluru",
+   "en": "Hey thief! Let go of my ride!",
+   "prompt": "ಏಯ್ ಕಳುವೆ! ಎನ್ನ ಗಾಡಿ ಬುಡುಲ!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "cling1.mlr",
+   "type": "voice",
+   "use": "Mangaluru version",
+   "lang": "Tulu",
+   "voice": "Orus",
+   "style": "street speech, not a newsreader, short and fast, outdoors, shouting while being dragged, Tulu speaker from Mangaluru",
+   "en": "I will not let go! Not if it kills me!",
+   "prompt": "ಬುಡಯೆ! ಜೀವ ಪೋಂಡಲಾ ಬುಡಯೆ!",
+   "model": "gemini-3.8-flash-tts"
+  },
+  {
+   "id": "ad-1",
+   "type": "picture",
+   "use": "wall advert among the film posters",
+   "aspect": "3:4",
+   "size": "1K",
+   "out": [
+    320,
+    448
+   ],
+   "prompt": "Wall poster: a proud lion in a waistcoat drinking tea from a tiny glass. The only words, large and spelled exactly: \"SINGA TEA\". Hand-painted Indian advertisement of the early 1980s, thick visible brush strokes, sign painter enamel, off-register print grain, saturated oxide red, mustard and teal, rain-stained and torn at the edges. Upright. No real brand, no real person, no signature.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "ad-2",
+   "type": "picture",
+   "use": "wall advert among the film posters",
+   "aspect": "3:4",
+   "size": "1K",
+   "out": [
+    320,
+    448
+   ],
+   "prompt": "Wall poster: a laughing plump baby in a brass tub full of foam. The only words, large and spelled exactly: \"GOPURA SOAP\". Hand-painted Indian advertisement of the early 1980s, thick visible brush strokes, sign painter enamel, off-register print grain, saturated oxide red, mustard and teal, rain-stained and torn at the edges. Upright. No real brand, no real person, no signature.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "ad-3",
+   "type": "picture",
+   "use": "wall advert among the film posters",
+   "aspect": "3:4",
+   "size": "1K",
+   "out": [
+    320,
+    448
+   ],
+   "prompt": "Wall poster: a family of six and a goat listening to one huge valve radio. The only words, large and spelled exactly: \"JANATHA RADIO\". Hand-painted Indian advertisement of the early 1980s, thick visible brush strokes, sign painter enamel, off-register print grain, saturated oxide red, mustard and teal, rain-stained and torn at the edges. Upright. No real brand, no real person, no signature.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "ad-4",
+   "type": "picture",
+   "use": "wall advert among the film posters",
+   "aspect": "3:4",
+   "size": "1K",
+   "out": [
+    320,
+    448
+   ],
+   "prompt": "Wall poster: a rooster standing on a tyre as if it had won a war. The only words, large and spelled exactly: \"KOLI TYRES\". Hand-painted Indian advertisement of the early 1980s, thick visible brush strokes, sign painter enamel, off-register print grain, saturated oxide red, mustard and teal, rain-stained and torn at the edges. Upright. No real brand, no real person, no signature.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "film-1",
+   "type": "picture",
+   "use": "film poster of an invented film",
+   "aspect": "3:4",
+   "size": "1K",
+   "out": [
+    320,
+    448
+   ],
+   "prompt": "Film poster: a horse cart racing through a flooded street, driver seen from behind with a whip of lightning. The only words, large and spelled exactly: \"MIDNIGHT TONGA\". Hand-painted Indian cinema poster of 1981, thick brush strokes, strong rim light, dramatic diagonal composition, print grain, torn rain-stained edges. Upright. Every face turned away or in deep shadow, nobody recognisable. An invented film, not a copy of any poster.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "film-2",
+   "type": "picture",
+   "use": "film poster of an invented film",
+   "aspect": "3:4",
+   "size": "1K",
+   "out": [
+    320,
+    448
+   ],
+   "prompt": "Film poster: a taxi with one burning headlamp, a huge ticking fare meter behind it like a full moon. The only words, large and spelled exactly: \"THE LAST METER\". Hand-painted Indian cinema poster of 1981, thick brush strokes, strong rim light, dramatic diagonal composition, print grain, torn rain-stained edges. Upright. Every face turned away or in deep shadow, nobody recognisable. An invented film, not a copy of any poster.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "film-3",
+   "type": "picture",
+   "use": "film poster of an invented film",
+   "aspect": "3:4",
+   "size": "1K",
+   "out": [
+    320,
+    448
+   ],
+   "prompt": "Film poster: a steam train whose smoke becomes a rearing cobra. The only words, large and spelled exactly: \"COBRA EXPRESS\". Hand-painted Indian cinema poster of 1981, thick brush strokes, strong rim light, dramatic diagonal composition, print grain, torn rain-stained edges. Upright. Every face turned away or in deep shadow, nobody recognisable. An invented film, not a copy of any poster.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "sign-coffee",
+   "type": "picture",
+   "use": "shop sign (not in Bombay)",
+   "aspect": "4:1",
+   "size": "1K",
+   "out": [
+    1024,
+    220
+   ],
+   "prompt": "Wide shop sign on dark brown: a steaming brass coffee tumbler on the left, large cream letters spelled exactly \"COFFEE HOUSE\". Hand-painted enamel shop sign on tin, India 1984, seen straight on, filling the whole picture edge to edge, no wall around it, slightly rusted corners. No other words.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "sign-bakery",
+   "type": "picture",
+   "use": "shop sign (not in Bombay)",
+   "aspect": "4:1",
+   "size": "1K",
+   "out": [
+    1024,
+    220
+   ],
+   "prompt": "Wide shop sign on dark red: a golden bun and a cake on the left, large cream letters spelled exactly \"FRESH BUNS\". Hand-painted enamel shop sign on tin, India 1984, seen straight on, filling the whole picture edge to edge, no wall around it, slightly rusted corners. No other words.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "lorry-board",
+   "type": "picture",
+   "use": "back board of the goods lorry",
+   "aspect": "16:9",
+   "size": "1K",
+   "out": [
+    512,
+    256
+   ],
+   "prompt": "Painted tail board of an Indian goods lorry, straight on, filling the whole picture: two peacocks, lotus flowers, a sunrise, scrolling borders in yellow, red and blue, slightly scratched wood. The only words, spelled exactly: \"SOUND HORN\".",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "tex-asphalt",
+   "type": "picture",
+   "use": "surface in the streets",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    1024,
+    1024
+   ],
+   "prompt": "Old city road asphalt, dark, patched and finely cracked, worn smooth. Seamless tileable texture, straight-on orthographic view, perfectly even flat light, no shadows, no objects, no border, nothing larger or brighter than the rest. Photographic detail.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "tex-plaster",
+   "type": "picture",
+   "use": "surface in the streets",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    1024,
+    1024
+   ],
+   "prompt": "Old lime plaster wall, faded grey-cream, damp stains, hairline cracks, a little black mould. Seamless tileable texture, straight-on orthographic view, perfectly even flat light, no shadows, no objects, no border, nothing larger or brighter than the rest. Photographic detail.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "tex-granite",
+   "type": "picture",
+   "use": "surface in the streets",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    1024,
+    1024
+   ],
+   "prompt": "Pavement of worn grey dressed granite slabs, about four slabs across, dirty joints. Seamless tileable texture, straight-on orthographic view, perfectly even flat light, no shadows, no objects, no border, nothing larger or brighter than the rest. Photographic detail.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "tex-dirt",
+   "type": "picture",
+   "use": "surface in the streets",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    512,
+    512
+   ],
+   "prompt": "Trodden wet earth with small stones and bits of leaf. Seamless tileable texture, straight-on orthographic view, perfectly even flat light, no shadows, no objects, no border, nothing larger or brighter than the rest. Photographic detail.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "portrait-driver",
+   "type": "picture",
+   "use": "character choice",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    256,
+    256
+   ],
+   "prompt": "Getaway driver, man of 32, short curly hair, dark raincoat, calm half-smile. Painted portrait, chest up, plain dark background, one warm lamp from the left and cold blue rain light from the right, realistic, 1984 India. An invented ordinary face, not based on any real person. No text.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "portrait-cracker",
+   "type": "picture",
+   "use": "character choice",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    256,
+    256
+   ],
+   "prompt": "Safe-cracker, woman of 35, hair in a tight bun, dark red coat, amused clever eyes. Painted portrait, chest up, plain dark background, one warm lamp from the left and cold blue rain light from the right, realistic, 1984 India. An invented ordinary face, not based on any real person. No text.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "portrait-courier",
+   "type": "picture",
+   "use": "character choice",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    256,
+    256
+   ],
+   "prompt": "Night courier, person of 24, mustard jacket, cloth bag strap, alert look. Painted portrait, chest up, plain dark background, one warm lamp from the left and cold blue rain light from the right, realistic, 1984 India. An invented ordinary face, not based on any real person. No text.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "portrait-watchman",
+   "type": "picture",
+   "use": "character choice",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    256,
+    256
+   ],
+   "prompt": "Retired watchman, man of 63, grey moustache, brown coat, muffler, tired kind eyes. Painted portrait, chest up, plain dark background, one warm lamp from the left and cold blue rain light from the right, realistic, 1984 India. An invented ordinary face, not based on any real person. No text.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "city-blr",
+   "type": "picture",
+   "use": "arrival screen and city list",
+   "aspect": "16:9",
+   "size": "1K",
+   "out": [
+    1280,
+    720
+   ],
+   "prompt": "Wide avenue in Bengaluru with rain trees, old stone bungalows and one round-shouldered saloon car. Night, monsoon rain, 1984, orange street lamps on wet ground, cinematic realistic matte painting, dark lower third left empty for text. No text, no recognisable person, no modern vehicle.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "city-mys",
+   "type": "picture",
+   "use": "arrival screen and city list",
+   "aspect": "16:9",
+   "size": "1K",
+   "out": [
+    1280,
+    720
+   ],
+   "prompt": "A great Indo-Saracenic palace outlined with thousands of small bulbs, reflected in a wet square. Night, monsoon rain, 1984, orange street lamps on wet ground, cinematic realistic matte painting, dark lower third left empty for text. No text, no recognisable person, no modern vehicle.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "city-mlr",
+   "type": "picture",
+   "use": "arrival screen and city list",
+   "aspect": "16:9",
+   "size": "1K",
+   "out": [
+    1280,
+    720
+   ],
+   "prompt": "A small harbour at the Arabian Sea with wooden fishing boats, coconut palms and a red and white lighthouse beam. Night, monsoon rain, 1984, orange street lamps on wet ground, cinematic realistic matte painting, dark lower third left empty for text. No text, no recognisable person, no modern vehicle.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "city-bom",
+   "type": "picture",
+   "use": "arrival screen and city list",
+   "aspect": "16:9",
+   "size": "1K",
+   "out": [
+    1280,
+    720
+   ],
+   "prompt": "A curved sea-front road with Art Deco flats, waves breaking over the wall, black and yellow taxis. Night, monsoon rain, 1984, orange street lamps on wet ground, cinematic realistic matte painting, dark lower third left empty for text. No text, no recognisable person, no modern vehicle.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "night-train",
+   "type": "picture",
+   "use": "night train screen",
+   "aspect": "16:9",
+   "size": "1K",
+   "out": [
+    1280,
+    720
+   ],
+   "prompt": "Open door of an Indian night train seen from inside, paddy fields and far lamps rushing past, a tin trunk and a steel tiffin box on the floor. Night, monsoon rain, 1984, orange street lamps on wet ground, cinematic realistic matte painting, dark lower third left empty for text. No text, no recognisable person, no modern vehicle.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "store-icon",
+   "type": "picture",
+   "use": "app icon (not in the game)",
+   "aspect": "1:1",
+   "size": "1K",
+   "out": [
+    512,
+    512
+   ],
+   "store": true,
+   "prompt": "App icon: front of a black round-shouldered 1950s saloon car with two glowing headlamps in the rain, a red scarf tied to the bumper, very simple bold shape, dark background, fills the square, no text, no rounded corners.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "store-feature",
+   "type": "picture",
+   "use": "Play store header (not in the game)",
+   "aspect": "21:9",
+   "size": "2K",
+   "out": [
+    1024,
+    500
+   ],
+   "store": true,
+   "prompt": "Wide key art for a 1984 Indian crime game: man in a dark raincoat seen from behind on a wet Bengaluru street at night, black saloon car with headlamps on, film posters on the walls, important parts in the middle. Realistic, cinematic. No text, no recognisable face, no blood, no weapon.",
+   "model": "gemini-nano-banana-3"
+  },
+  {
+   "id": "store-promo",
+   "type": "picture",
+   "use": "extra promotion picture (not in the game)",
+   "aspect": "16:9",
+   "size": "2K",
+   "out": [
+    1920,
+    1080
+   ],
+   "store": true,
+   "prompt": "Auto-rickshaw taking a corner on two wheels in monsoon rain at night, its angry owner hanging on to the side, funny and dramatic, lit palace far behind. Realistic, cinematic. No text, no recognisable face, no blood.",
+   "model": "gemini-nano-banana-3"
+  }
+ ]
+}
