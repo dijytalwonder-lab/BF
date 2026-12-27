@@ -3,6 +3,7 @@ import { V, clamp, damp, angDiff, rand, dist2 } from './util.js';
 import { makeMan } from './men.js';
 import { poseHero } from './models.js';
 import { lod } from './flesh.js';
+import { launch, fly } from './fly.js';
 import { along, route, spots, NODES, sdf } from './ground.js';
 const free = {}, take = (role) => (free[role] ||= []).pop() || makeMan(role), give = (m) => (free[m.role] ||= []).push(m);
 const KIND = { goon: { hp: 70, sp: 4.9, dmg: 11 }, gunman: { hp: 60, sp: 4.2, dmg: 12 }, cop: { hp: 95, sp: 5.05, dmg: 9 }, boss: { hp: 420, sp: 3.6, dmg: 17 }, nanja: { hp: 240, sp: 4.6, dmg: 15 } };
@@ -13,10 +14,14 @@ export class Foe {
   /** Police only care when the player is wanted; gangs care when the player is close. */
   hostile() { const G = this.G; return this.police ? G.level > 0 : true; }
   alert() { if (this.alive && this.hostile() && this.state !== 'chase') { this.state = 'chase'; this.lost = 0; if (Math.random() < 0.6) this.G.voiceAt('shout', this.p, 0.35); } }
+  /** Hit by something fast: thrown, and back on their feet later if still alive. */
+  throw(x, up, z) { launch(this, x, up, z); this.getup = 1.6; this.aim = 0; this.land = 0; }
   hurt(v, from, kb = 1) { if (!this.alive) return; const G = this.G; this.hp -= v; if (from) { const d = dist2(this.p, from) || 1; this.v.x += (this.p.x - from.x) / d * kb * 2.4; this.v.z += (this.p.z - from.z) / d * kb * 2.4; } this.stun = this.boss ? 0.12 : 0.34; this.alert(); if (this.police) G.addHeat(0.5); if (this.hp <= 0) { this.state = 'dead'; this.dt = 0; this.fall = from && Math.abs(angDiff(this.yaw, Math.atan2(-(from.x - this.p.x), -(from.z - this.p.z)))) < 1.6 ? 1 : -1; G.onKill(this); } }
   update(dt) {
     const G = this.G, T = G.pl.p, d = dist2(this.p, T), root = this.m.root, far = G.far(this.p); this.cd -= dt; this.swing = Math.max(0, this.swing - dt / 0.5); this.stun = Math.max(0, (this.stun || 0) - dt); let gx = 0, gz = 0, want = this.yaw, sp = 0;
-    if (!this.alive) { this.dt += dt; const k = clamp(this.dt / 0.55, 0, 1); root.rotation.set(this.fall * Math.PI / 2 * k * k, this.yaw, 0); root.position.set(this.p.x, this.y + 0.13 * k, this.p.z); if (this.dt < 1) poseMan(this, dt, far); return this.dt < 22 && d < 130; }
+    if (this.air) { this.phase += dt * 17; this.sp = 5; if (!this.alive) this.dt = Math.min(1, this.dt + dt); if (fly(this, dt, G, root) && !this.alive) this.dt = Math.max(this.dt, 1.01); this.v.set(0, 0, 0); poseMan(this, dt, far); return d < 160; }
+    if (this.getup > 0 && this.alive) { this.getup -= dt; this.sp = 0; const k = clamp(this.getup / 0.6, 0, 1); root.rotation.set((this.lie || -1) * Math.PI / 2 * k, this.yaw, 0); root.position.set(this.p.x, this.y + 0.13 * k, this.p.z); poseMan(this, dt, far); return true; }
+    if (!this.alive) { this.dt += dt; const k = clamp(this.dt / 0.55, 0, 1); root.rotation.set((this.lie || this.fall) * Math.PI / 2 * k * k, this.yaw, 0); root.position.set(this.p.x, this.y + 0.13 * k, this.p.z); if (this.dt < 1) poseMan(this, dt, far); return this.dt < 22 && d < 130; }
     if (d > (this.story ? 400 : 120)) return false; this.see -= dt; if (this.see < 0) { this.see = 0.28; this.los = d < 62 && G.city.sight(this.p, T) && G.mode === 'play'; }
     if (this.state === 'idle') { const near = this.police ? 34 : G.pl.crouch ? 6 : 15; if (this.hostile() && this.los && d < near) this.alert(); else if (this.beat) { const q = this.beat; gx = q.x - this.p.x; gz = q.z - this.p.z; if (Math.hypot(gx, gz) < 1.5) { const l = spots(this.p.x, this.p.z, 14, 40); if (l.length) { const s = l[(Math.random() * l.length) | 0], o = s.r.w / 2 + 1.4, sg = Math.random() < 0.5 ? 1 : -1; this.beat = V(s.x - s.fz * o * sg, 0, s.z + s.fx * o * sg); } } sp = 1.25; } }
     if (this.state === 'chase') {
@@ -37,15 +42,19 @@ export class Ped {
   constructor(G, s, side) { this.G = G; this.m = take('ped'); this.fem = this.m.root.scale.x < 0.945 && this.m.body.children.some((o) => o.userData.sc?.[0] === 'slimJacket'); this.r = s.r; this.s = s.s; this.dir = Math.random() < 0.5 ? 1 : -1; this.side = side; this.p = this.goal(); this.gait = rand(1.05, 1.55); this.sp = 0; this.phase = rand(6); this.off = Math.random(); this.yaw = 0; this.v = V(0, 0, 0); this.scared = 0; this.down = 0; this.pause = Math.random() < 0.22 ? rand(5, 20) : 0; this.idle = this.fem ? 'fidle' : 'idle2'; this.y = 0.18; const root = this.m.root; root.rotation.set(0, 0, 0); G.view.scene.add(root); }
   goal() { const q = along(this.r, this.s), o = this.r.w / 2 + 1.75; return V(q.x - q.fz * o * this.side, 0, q.z + q.fx * o * this.side); }
   scare(p, secs = 7) { if (this.down) return; this.scared = secs; this.pause = 0; const q = along(this.r, this.s); this.dir = (this.p.x - p.x) * q.fx + (this.p.z - p.z) * q.fz > 0 ? 1 : -1; }
-  knock(f) { if (this.down) return; this.down = 7; this.v.set(f.x, 0, f.z); this.G.voiceAt('shout', this.p, 0.4); }
+  knock(f, up = 0) { if (this.down) return; this.down = 7; this.lie = 0; this.v.set(f.x, 0, f.z); if (up) launch(this, f.x, up, f.z); this.G.voiceAt('shout', this.p, 0.4); }
   update(dt) {
     const G = this.G, root = this.m.root, d = dist2(this.p, G.pl.p), far = G.far(this.p); if (d > 95) return false; this.scared = Math.max(0, this.scared - dt);
-    if (this.down) { this.down = Math.max(0, this.down - dt); const k = clamp(Math.min((7 - this.down) / 0.4, this.down / 0.9), 0, 1); this.p.x += this.v.x * dt; this.p.z += this.v.z * dt; this.v.multiplyScalar(Math.exp(-4 * dt)); G.city.push(this.p, 0.3); this.sp = 0; root.rotation.set(-Math.PI / 2 * k, this.yaw, 0); root.position.set(this.p.x, G.city.groundY(this.p.x, this.p.z) + 0.13 * k, this.p.z); poseMan(this, dt, far); if (!this.down) this.scare(G.pl.p, 10); return true; }
+    if (this.air) { this.phase += dt * 17; this.sp = 5; if (fly(this, dt, G, root)) { this.v.set(0, 0, 0); this.down = rand(2.5, 5); } poseMan(this, dt, far); return true; }
+    if (this.down) { this.down = Math.max(0, this.down - dt); const k = clamp(Math.min(this.lie ? 1 : (7 - this.down) / 0.4, this.down / 0.9), 0, 1); this.p.x += this.v.x * dt; this.p.z += this.v.z * dt; this.v.multiplyScalar(Math.exp(-4 * dt)); G.city.push(this.p, 0.3); this.sp = 0; root.rotation.set((this.lie || -1) * Math.PI / 2 * k, this.yaw, 0); root.position.set(this.p.x, G.city.groundY(this.p.x, this.p.z) + 0.13 * k, this.p.z); poseMan(this, dt, far); if (!this.down) this.scare(G.pl.p, 10); return true; }
     if (this.pause > 0) this.pause -= dt; const v = this.scared ? 4.6 : this.pause > 0 ? 0 : this.gait; let g = this.goal(); if (Math.hypot(g.x - this.p.x, g.z - this.p.z) < 1.6) { this.s += this.dir * 3; if (this.s < 0 || this.s > this.r.len) { const n = this.s < 0 ? this.r.a : this.r.b, l = NODES[n].r.filter((r) => r !== this.r); if (!l.length) this.dir *= -1; else { const r = l[(Math.random() * l.length) | 0], a = r.a === n; if (a === (this.s < 0)) this.side *= -1; this.r = r; this.s = a ? 2 : r.len - 2; this.dir = a ? 1 : -1; } } g = this.goal(); }
     const gx = g.x - this.p.x, gz = g.z - this.p.z, l = Math.hypot(gx, gz) || 1, ox = this.p.x, oz = this.p.z; this.v.x = damp(this.v.x, gx / l * v, 5, dt); this.v.z = damp(this.v.z, gz / l * v, 5, dt); this.p.x += this.v.x * dt; this.p.z += this.v.z * dt; G.aroundCars(this.p, 0.3); G.city.push(this.p, 0.28); if (d < 0.8 && !G.car) { this.p.x += (this.p.x - G.pl.p.x) * dt * 5; this.p.z += (this.p.z - G.pl.p.z) * dt * 5; }
     const mv = Math.hypot(this.p.x - ox, this.p.z - oz) / dt; if (v > 0.5 && mv < 0.25) { this.stuck = (this.stuck || 0) + dt; if (this.stuck > 1.4) { this.stuck = 0; this.s = clamp(this.s + this.dir * 4, 0, this.r.len); if (Math.random() < 0.3) this.dir *= -1; } } else this.stuck = 0; this.sp = damp(this.sp, mv, 8, dt); if (this.sp > 0.3) this.yaw += angDiff(this.yaw, Math.atan2(-this.v.x, -this.v.z)) * Math.min(1, dt * 7); this.phase += this.sp * dt * (2.45 - Math.min(this.sp, 5.7) * 0.13); this.y = damp(this.y, G.city.groundY(this.p.x, this.p.z), 14, dt); root.position.set(this.p.x, this.y, this.p.z); root.rotation.set(0, this.yaw, 0); poseMan(this, dt, far); return true;
   }
   dispose() { this.G.view.scene.remove(this.m.root); give(this.m); }
 }
+/** Builds a few of each person before play, so the first crowd does not cause a stutter. */
+export function primePeople(scene) { const l = []; for (const [r, n] of [['ped', 7], ['goon', 4], ['cop', 3], ['boss', 1]]) for (let i = (free[r] || []).length; i < n; i++) l.push(makeMan(r)); for (const m of l) { m.root.position.set(0, -50, 0); scene.add(m.root); } return () => { for (const m of l) { scene.remove(m.root); give(m); } }; }
+export { take as takeMan, give as giveMan };
 export const pavement = (s, side) => { const o = s.r.w / 2 + 1.75; return V(s.x - s.fz * o * side, 0, s.z + s.fx * o * side); };
 export const onLand = (p) => sdf(p.x, p.z) > 0.6;

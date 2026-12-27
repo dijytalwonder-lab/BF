@@ -1,7 +1,9 @@
 // A player made of key presses: walks and drives by the map line, fights, and uses doors like a person.
 module.exports = () => {
   const G = window.__RC, I = G.input, B = (window.B = { log: [], deaths: 0 }); G.manual = true;
-  B.tick = () => { G.tick(1 / 60); I.end(); G.ui.update(1 / 60); };
+  /** With a made-up controller plugged in (fakepad.cjs), every key the bot wants goes through its sticks and buttons instead. */
+  const H = { KeyF: 3, KeyG: 13, KeyC: 1, Fire: 7, KeyR: 2 }; B.pad = () => { const P = window.P, k = (c) => I.keys.has(c), h = (c) => I.hit.has(c), car = !!G.car, n = Array(17).fill(0), x = +k('KeyD') - +k('KeyA'), y = +k('KeyS') - +k('KeyW'), l = Math.hypot(x, y) || 1; for (const [c, i] of Object.entries(H)) if (h(c) && !P.b[i]) n[i] = 1; if (k('KeyF')) n[3] = 1; if (car) { n[7] = +k('KeyW'); n[6] = +k('KeyS'); n[0] = +k('Space'); } else { n[0] = +k('ShiftLeft'); n[6] = +I.focus; } P.b = n; P.a = car ? [x, 0, 0, 0] : [x / l, y / l, 0, 0]; if (G.pad.on) { I.keys.clear(); I.hit.clear(); I.focus = !!G.pad.aiming; for (const c of G.pad.held.values()) if (c !== 'Fire') I.keys.add(c); if (G.pad.runs) I.keys.add('ShiftLeft'); } };
+  B.tick = () => { if (window.P) B.pad(); G.tick(1 / 60); I.end(); G.ui.update(1 / 60); };
   B.d = (p) => Math.hypot(p.x - G.pl.p.x, p.z - G.pl.p.z);
   B.wait = (s, f) => { for (let i = 0; i < s * 60; i++) { if (f?.()) return true; B.tick(); } return !!f?.(); };
   /** The point some metres ahead on the line to q. */

@@ -18,6 +18,8 @@ export class Input {
     root.querySelectorAll('[data-k]').forEach((b) => { const k = b.dataset.k, on = (e) => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture?.(e.pointerId); b.classList.add('on'); if (k === 'Focus') { this.focus = !this.focus; b.classList.toggle('lit', this.focus); return; } if (k === 'Crouch') { this.hit.add('KeyC'); return; } this.hit.add(k); if (k === 'Fire') this.fire = true; else this.keys.add(k); }, off = () => { b.classList.remove('on'); if (k === 'Fire') this.fire = false; this.keys.delete(k); }; b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); });
   }
   down(...k) { return k.some((x) => this.keys.has(x)); } pressed(...k) { return k.some((x) => this.hit.has(x)); }
-  axes() { let x = (this.down('KeyD', 'ArrowRight') ? 1 : 0) - (this.down('KeyA', 'ArrowLeft') ? 1 : 0), y = (this.down('KeyW', 'ArrowUp') ? 1 : 0) - (this.down('KeyS', 'ArrowDown') ? 1 : 0), l = Math.hypot(x, y); if (this.stick) { x = this.stick.x; y = -this.stick.y; l = this.stick.l; } else if (l > 1) { x /= l; y /= l; } return { x, y, l: Math.min(1, l) }; }
+  axes() { let x = (this.down('KeyD', 'ArrowRight') ? 1 : 0) - (this.down('KeyA', 'ArrowLeft') ? 1 : 0), y = (this.down('KeyW', 'ArrowUp') ? 1 : 0) - (this.down('KeyS', 'ArrowDown') ? 1 : 0), l = Math.hypot(x, y); const P = this.pad; if (!l && P?.on && P.L.l) return { x: P.L.x, y: -P.L.y, l: P.L.l }; if (this.stick) { x = this.stick.x; y = -this.stick.y; l = this.stick.l; } else if (l > 1) { x /= l; y /= l; } return { x, y, l: Math.min(1, l) }; }
+  /** True when aiming is done with a thumb and deserves a little help. */
+  get soft() { return this.touch || !!this.pad?.on; }
   end() { this.hit.clear(); this.mx = this.my = 0; }
 }

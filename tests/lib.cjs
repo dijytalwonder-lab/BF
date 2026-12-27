@@ -3,6 +3,7 @@ const path = require('path'), pp = require('C:/New game/EternalGuardian/node_mod
 exports.open = async (o = {}) => {
   const b = await pp.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', pipe: true, headless: true, args: ['--use-angle=d3d11', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage(), errs = [];
   await p.setViewport({ width: o.width || 1600, height: o.height || 900, hasTouch: !!o.hasTouch, isMobile: !!o.isMobile }); p.on('console', (m) => { if (/error|warn/i.test(m.type())) errs.push(m.text().slice(0, 500)); }); p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.stack));
+  if (o.pad) await p.evaluateOnNewDocument(require('./fakepad.cjs'), o.pad, !!o.plain);
   await p.goto(o.page || 'file:///C:/New%20game/BengaluruMafia/dist/play.html', { timeout: 90000 }); await p.waitForFunction('window.__RC', { polling: 200, timeout: 60000 }).catch((e) => { console.log(errs); throw e; });
   const js = (f, ...a) => p.evaluate(f, ...a), out = path.join(__dirname, 'shots'); require('fs').mkdirSync(out, { recursive: true });
   /** Fast-forward the world by s seconds without drawing. */
