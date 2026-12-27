@@ -1,0 +1,12 @@
+node_modules/
+tests/shots/
+tests/*.png
+tests/*.tmp.*
+sculpt/work/
+android/**/build/
+android/.gradle/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+*.log
