@@ -11,3 +11,4 @@ android/keystore.properties
 *.keystore
 *.log
 android/app/src/main/assets/public/
+*.tmp.*

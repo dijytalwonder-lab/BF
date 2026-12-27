@@ -7,7 +7,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { V, damp, clamp, rand } from './util.js';
-import { W, OX, OZ, GX, GZ } from './ground.js';
+import { WX, WZ, OX, OZ, GX, GZ } from './ground.js';
 import { canvas as paint } from './textures.js';
 import { WET } from './flesh.js';
 
@@ -19,7 +19,7 @@ export const QUALITY = { high: { ao: 12, pr: 1.5, mirror: 0.5, bloom: 1, msaa: 2
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/(getPointLightInfo|getSpotLightInfo)([\s\S]*?)RE_Direct\(/g, '$1$2if ( directLight.visible ) RE_Direct(');
 export class View {
   constructor(canvas) {
-    const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.debug.checkShaderErrors = !!globalThis.__SHADERS; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(58, 1, 0.12, 320); this.cam.layers.enable(1);
     this.night = new THREE.Color(0x14171b); this.dawnC = new THREE.Color(0x9a7468); this.fogC = new THREE.Color(); this.scene.fog = new THREE.FogExp2(0x14171b, 0.0105);
     this.flash = 0; this.dawn = 0; this.hurt = 0; this.fear = 0; this.fade = 1; this.shake = 0; this.nextBolt = 14;
@@ -33,7 +33,7 @@ export class View {
     this.wetMap(); this.sky(); this.blobInit(); this.rain(); this.splash(); this.parts(); this.setQuality('high');
   }
   /** Where the puddles lie, painted once for the whole district: r = depth of water, g = broad stains. */
-  wetMap() { const r = this.r, n = Math.min(4096, r.capabilities.maxTextureSize), T = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), q = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: `varying vec2 vUv; ${NOISE} void main(){ vec2 p=vUv*${W}.; gl_FragColor=vec4(n(p*.55)*.6+n(p*1.7)*.3+n(p*6.)*.1,n(p*.11),0.,1.); }` })); r.setRenderTarget(T); q.render(r); r.setRenderTarget(null); q.material.dispose(); q.dispose(); WET.value = T.texture; T.texture.anisotropy = 4; }
+  wetMap() { const r = this.r, n = Math.min(4096, r.capabilities.maxTextureSize), T = new THREE.WebGLRenderTarget(n, Math.round(n * WZ / WX), { format: THREE.RGFormat, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), q = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: `varying vec2 vUv; ${NOISE} void main(){ vec2 p=vUv*vec2(${WX}.,${WZ}.); gl_FragColor=vec4(n(p*.55)*.6+n(p*1.7)*.3+n(p*6.)*.1,n(p*.11),0.,1.); }` })); r.setRenderTarget(T); q.render(r); r.setRenderTarget(null); q.material.dispose(); q.dispose(); WET.value = T.texture; T.texture.anisotropy = 4; }
   /** A small painted night street, blurred into reflections for metal, glass and wet cloth. */
   sky() {
     const s = new THREE.Scene(), g = new THREE.SphereGeometry(20, 32, 20), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 20, k = Math.max(0, y); c.set(y < -0.05 ? [0.012, 0.012, 0.012] : [0.05 + 0.03 * (1 - k), 0.075 + 0.03 * (1 - k), 0.095 + 0.02 * (1 - k)], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
@@ -81,15 +81,15 @@ export class View {
   /** Drops bursting on the ground around the camera. */
   splash() {
     const n = 520, g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([Math.random(), Math.random(), Math.random()], i * 3); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-    this.spl = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: V(0, 0, 0) }, s: { value: 900 }, sdfT: { value: null } }, vertexShader: `uniform float t,s; uniform vec3 c; varying float a; uniform sampler2D sdfT; float h(float q){return fract(sin(q*91.345)*47453.5);} void main(){ float k=t*3.1+position.z*17., i=floor(k); a=fract(k); vec2 r=vec2(h(i+position.x*77.),h(i*1.7+position.y*131.)); vec3 p=vec3(0.); p.xz=floor(c.xz)+(r-.5)*24.; bool kb=texture2D(sdfT,(p.xz-vec2(${GX}.,${GZ}.)+.5)/${W}.).r*16.-4.>0.; p.y=(kb?.18:0.)+.035; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(.13*s/max(.5,-m.z),30.); if(-m.z>14.||-m.z<.6) gl_PointSize=0.; }`, fragmentShader: 'varying float a; void main(){ vec2 p=gl_PointCoord*2.-1.; p.y=-p.y; float r=length(p*vec2(1.,2.8)+vec2(0.,1.6)), ring=smoothstep(.22,0.,abs(r-a*.95)); gl_FragColor=vec4(vec3(.62,.74,.8)*(ring+.8*smoothstep(.3,0.,r)*step(a,.25))*(1.-a)*.2,1.); }' }));
+    this.spl = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: V(0, 0, 0) }, s: { value: 900 }, sdfT: { value: null } }, vertexShader: `uniform float t,s; uniform vec3 c; varying float a; uniform sampler2D sdfT; float h(float q){return fract(sin(q*91.345)*47453.5);} void main(){ float k=t*3.1+position.z*17., i=floor(k); a=fract(k); vec2 r=vec2(h(i+position.x*77.),h(i*1.7+position.y*131.)); vec3 p=vec3(0.); p.xz=floor(c.xz)+(r-.5)*24.; bool kb=texture2D(sdfT,(p.xz-vec2(${GX}.,${GZ}.)+.5)/vec2(${WX}.,${WZ}.)).r*16.-4.>0.; p.y=(kb?.18:0.)+.035; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(.13*s/max(.5,-m.z),30.); if(-m.z>14.||-m.z<.6) gl_PointSize=0.; }`, fragmentShader: 'varying float a; void main(){ vec2 p=gl_PointCoord*2.-1.; p.y=-p.y; float r=length(p*vec2(1.,2.8)+vec2(0.,1.6)), ring=smoothstep(.22,0.,abs(r-a*.95)); gl_FragColor=vec4(vec3(.62,.74,.8)*(ring+.8*smoothstep(.3,0.,r)*step(a,.25))*(1.-a)*.2,1.); }' }));
     this.spl.frustumCulled = false; this.spl.layers.set(1); this.scene.add(this.spl);
   }
   makeMirror(w, h) {
-    const m = (this.mirror = new Reflector(new THREE.PlaneGeometry(W, W), { textureWidth: Math.max(64, w | 0), textureHeight: Math.max(64, h | 0), clipBias: 0.002, multisample: 0, shader: { uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, t: { value: 0 }, wet: { value: 1 }, wetT: { value: null } },
+    const m = (this.mirror = new Reflector(new THREE.PlaneGeometry(WX, WZ), { textureWidth: Math.max(64, w | 0), textureHeight: Math.max(64, h | 0), clipBias: 0.002, multisample: 0, shader: { uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, t: { value: 0 }, wet: { value: 1 }, wetT: { value: null } },
       vertexShader: 'uniform mat4 textureMatrix; varying vec4 vU; varying vec3 wp; void main(){ vU=textureMatrix*vec4(position,1.); wp=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }',
       fragmentShader: `uniform sampler2D tDiffuse,wetT; uniform float t,wet; varying vec4 vU; varying vec3 wp; ${NOISE}
         vec2 drop(vec2 p){ vec2 i=floor(p),f=fract(p)-.5; float s=h(i),a=fract(t*1.4+s); f+=vec2(h(i+3.)-.5,h(i+9.)-.5)*.5; float r=length(f),w=sin((r-a*.45)*60.)*exp(-abs(r-a*.45)*26.)*(1.-a); return normalize(f+1e-4)*w; }
-        void main(){ vec2 uv=vU.xy/vU.w; float w=texture2D(wetT,(wp.xz-vec2(${GX}.,${GZ}.))/${W}.).r, pud=smoothstep(.42,.6,w), D=length(cameraPosition-wp);
+        void main(){ vec2 uv=vU.xy/vU.w; float w=texture2D(wetT,(wp.xz-vec2(${GX}.,${GZ}.))/vec2(${WX}.,${WZ}.)).r, pud=smoothstep(.42,.6,w), D=length(cameraPosition-wp);
           if(w<.36&&D>40.) discard; vec2 rip=(vec2(n(wp.xz*9.),n(wp.xz*9.+7.))-.5)*mix(.03,.006,pud); if(D<26.) rip+=(drop(wp.xz*2.3)+drop(wp.xz*3.1+5.))*.012*pud*wet;
           vec3 c=vec3(0.); for(int i=-3;i<=3;i++) c+=clamp(texture2D(tDiffuse,uv+rip+vec2(0.,float(i)*mix(.012,.0018,pud))).rgb,0.,12.); c/=7.; vec3 v=normalize(cameraPosition-wp); float fr=.12+.88*pow(clamp(1.-v.y,.001,1.),3.);
           gl_FragColor=vec4(c*fr*mix(.35,.95,pud)*exp(-pow(D*.015,2.))*mix(.4,1.,wet),1.); }` } })); 

@@ -1,7 +1,7 @@
 // The real map in numbers: distance to the nearest road edge for every square metre, walls you can bump into, and routes along the streets.
 import MAP from './map.json';
 import { rng } from './util.js';
-export const B = MAP.B, KERB = 0.18, W = 1400, OX = (B.x0 + B.x1) / 2, OZ = (B.z0 + B.z1) / 2, GX = OX - W / 2, GZ = OZ - W / 2, NAMES = MAP.names, FAR = 12;
+export const B = MAP.B, KERB = 0.18, WX = 3020, WZ = 2060, OX = (B.x0 + B.x1) / 2, OZ = (B.z0 + B.z1) / 2, GX = OX - WX / 2, GZ = OZ - WZ / 2, NAMES = MAP.names, FAR = 12;
 /** Roads: a, b = end junctions, n = name number, c = class (0 main .. 2 lane), one = one-way, w = width, p = points, L = running length. */
 export const NODES = MAP.nodes.map(([x, z]) => ({ x: x / 10, z: z / 10, r: [] }));
 export const ROADS = MAP.roads.map(([a, b, n, c, one, w, q], id) => { const p = [], L = [0]; for (let i = 0; i < q.length; i += 2) p.push({ x: q[i] / 10, z: q[i + 1] / 10 }); for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)); const r = { id, a, b, n, name: n < 0 ? '' : NAMES[n][0], kn: n < 0 ? '' : NAMES[n][1], c, one: !!one, w: w / 10, p, L, len: L.at(-1) }; NODES[a].r.push(r); NODES[b].r.push(r); return r; });
@@ -12,9 +12,21 @@ export function along(r, s, dir = 1) { if (dir < 0) s = r.len - s; s = Math.max(
 export const insideP = (x, z, l) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > z) !== (l[j][1] > z) && x < (l[j][0] - l[i][0]) * (z - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
 
 /* ----- distance field: positive on land, negative on the road ----- */
-export const SDF = new Float32Array(W * W).fill(FAR);
-for (const r of ROADS) { const h = r.w / 2; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], dx = b.x - a.x, dz = b.z - a.z, q = dx * dx + dz * dz || 1, m = h + FAR, i0 = Math.max(0, Math.floor(Math.min(a.x, b.x) - m - GX)), i1 = Math.min(W - 1, Math.ceil(Math.max(a.x, b.x) + m - GX)), j0 = Math.max(0, Math.floor(Math.min(a.z, b.z) - m - GZ)), j1 = Math.min(W - 1, Math.ceil(Math.max(a.z, b.z) + m - GZ)); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const x = k + GX - a.x, z = j + GZ - a.z, t = Math.max(0, Math.min(1, (x * dx + z * dz) / q)), d = Math.hypot(x - dx * t, z - dz * t) - h, o = j * W + k; if (d < SDF[o]) SDF[o] = d; } } }
-export function sdf(x, z) { const u = Math.max(0, Math.min(W - 1.001, x - GX)), v = Math.max(0, Math.min(W - 1.001, z - GZ)), i = u | 0, j = v | 0, a = u - i, b = v - j, o = j * W + i; return (SDF[o] * (1 - a) + SDF[o + 1] * a) * (1 - b) + (SDF[o + W] * (1 - a) + SDF[o + W + 1] * a) * b; }
+export const SDF = new Float32Array(WX * WZ).fill(FAR);
+for (const r of ROADS) { const h = r.w / 2; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], dx = b.x - a.x, dz = b.z - a.z, q = dx * dx + dz * dz || 1, m = h + FAR, i0 = Math.max(0, Math.floor(Math.min(a.x, b.x) - m - GX)), i1 = Math.min(WX - 1, Math.ceil(Math.max(a.x, b.x) + m - GX)), j0 = Math.max(0, Math.floor(Math.min(a.z, b.z) - m - GZ)), j1 = Math.min(WZ - 1, Math.ceil(Math.max(a.z, b.z) + m - GZ)); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const x = k + GX - a.x, z = j + GZ - a.z, t = Math.max(0, Math.min(1, (x * dx + z * dz) / q)), d = Math.hypot(x - dx * t, z - dz * t) - h, o = j * WX + k; if (d < SDF[o]) SDF[o] = d; } } }
+export function sdf(x, z) { const u = Math.max(0, Math.min(WX - 1.001, x - GX)), v = Math.max(0, Math.min(WZ - 1.001, z - GZ)), i = u | 0, j = v | 0, a = u - i, b = v - j, o = j * WX + i; return (SDF[o] * (1 - a) + SDF[o + 1] * a) * (1 - b) + (SDF[o + WX] * (1 - a) + SDF[o + WX + 1] * a) * b; }
+
+/* ----- Ulsoor Lake: below zero in the distance field like a road, so nothing is planted in it, and marked as water ----- */
+export const LAKE = (MAP.lake || []).map((q) => poly(q, 0)), SHORE = LAKE[0], ISLES = LAKE.slice(1).map((p) => { const x = p.reduce((s, q) => s + q[0], 0) / p.length, z = p.reduce((s, q) => s + q[1], 0) / p.length; return { p, x, z, r: Math.min(...p.map((q) => Math.hypot(q[0] - x, q[1] - z))) }; }).sort((a, b) => b.r - a.r);
+const WAT = new Uint8Array(WX * WZ), PIERS = [];
+{ for (const l of LAKE) for (let i = 0, k = l.length - 1; i < l.length; k = i++) { const [ax, az] = l[k], [bx, bz] = l[i], dx = bx - ax, dz = bz - az, q = dx * dx + dz * dz || 1; for (let j = Math.max(0, Math.floor(Math.min(az, bz) - FAR - GZ)); j <= Math.min(WZ - 1, Math.ceil(Math.max(az, bz) + FAR - GZ)); j++) for (let u = Math.max(0, Math.floor(Math.min(ax, bx) - FAR - GX)); u <= Math.min(WX - 1, Math.ceil(Math.max(ax, bx) + FAR - GX)); u++) { const x = u + GX - ax, z = j + GZ - az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / q)), d = Math.hypot(x - dx * t, z - dz * t), o = j * WX + u; if (d < SDF[o]) SDF[o] = d; } }
+  for (let j = 0; j < WZ; j++) { const z = j + GZ, X = []; for (const l of LAKE) for (let i = 0, k = l.length - 1; i < l.length; k = i++) { const [ax, az] = l[k], [bx, bz] = l[i]; if ((az > z) !== (bz > z)) X.push(ax + (z - az) / (bz - az) * (bx - ax)); } X.sort((a, b) => a - b); for (let k = 0; k + 1 < X.length; k += 2) for (let u = Math.max(0, Math.ceil(X[k] - GX)); u <= Math.min(WX - 1, X[k + 1] - GX); u++) { const o = j * WX + u; WAT[o] = 1; SDF[o] = -Math.max(0.01, SDF[o]); } } }
+export const isWater = (i, j) => i >= 0 && j >= 0 && i < WX && j < WZ && WAT[j * WX + i] === 1;
+/** Pier the point stands on, if any. pad widens it. */
+export function pier(x, z, pad = 0) { for (const d of PIERS) { const dx = x - d.x, dz = z - d.z, a = dx * d.fx + dz * d.fz, b = Math.abs(-dx * d.fz + dz * d.fx); if (a > -1.5 - pad && a < d.l + pad && b < d.w / 2 + pad) return d; } return null; }
+export const addPier = (d) => (PIERS.push(d), d); export const allPiers = PIERS;
+export const water = (x, z) => isWater(Math.round(x - GX), Math.round(z - GZ)) && sdf(x, z) < 0 && !pier(x, z);
+export const isle = (p) => ISLES.find((q) => insideP(p.x, p.z, q.p)) || null;
 
 /* ----- things that stop you ----- */
 const CELL = 14, grid = new Map(); export const SOLIDS = [];

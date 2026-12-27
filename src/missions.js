@@ -1,7 +1,7 @@
 // The story, the territories and the jobs. Every person and gang is invented.
 import { V, rand, clamp, dist2 } from './util.js';
 import { PLACES, ZONES } from './city.js';
-import { route, spots, SPOTS, sdf } from './ground.js';
+import { route, spots, SPOTS, sdf, insideP, SHORE } from './ground.js';
 import { Driver } from './traffic.js';
 /** Vault lock: stop the needle inside the gold arc three times. */
 export class Vault {
@@ -9,16 +9,18 @@ export class Vault {
   arm() { this.zone = (this.a + this.dir * rand(1.6, 4.2) + 12.566) % 6.283; this.size = 0.62 - this.n * 0.12; this.lock = 0.25; }
   update(dt, I) { const G = this.G; this.lock -= dt; this.a = (this.a + this.dir * (2.3 + this.n * 0.75) * dt + 6.283) % 6.283; if (Math.random() < dt * 14) G.sound.tick(); if (this.lock < 0 && I.pressed('KeyF', 'Space', 'Fire', 'Enter')) { const d = Math.abs(Math.atan2(Math.sin(this.a - this.zone), Math.cos(this.a - this.zone))); if (d < this.size / 2 + 0.03) { this.n++; this.dir *= -1; G.sound.clang(0.5); if (this.n === 3) { G.resume(); this.done(); return; } } else { G.sound.bad(); G.ui.toast('SLIPPED'); } this.arm(); } if (I.pressed('Escape')) { G.resume(); return; } G.ui.vault(this); }
 }
-export const TITLES = ['THE FIRST COLLECTION', 'THE COFFEE HOUSE', 'THE BANK ON M.G. ROAD', 'THE CONVOY', 'THE CLOCK STOPS', 'FREE ROAM'], LAST = 5;
+export const TITLES = ['THE FIRST COLLECTION', 'THE COFFEE HOUSE', 'THE BANK ON M.G. ROAD', 'THE CONVOY', 'THE CLOCK STOPS', 'THE BOATMAN', 'THE LETTER', 'THE ISLAND', 'FREE ROAM'], LAST = 8;
 const zone = (id) => ZONES.find((z) => z.id === id), rs = (n) => '₹' + Math.floor(n).toLocaleString('en-IN');
 export const JOBS = [
   { id: 'parcel', n: 'Parcel run', d: 'Take a parcel across town before the time runs out. Do not ask what is inside.' },
   { id: 'repo', n: 'Car recovery', d: 'A man owes money. Bring his car to the garage in one piece.' },
   { id: 'rent', n: 'Late payers', d: 'Three shops have gone quiet. Remind them, quickly.' },
-  { id: 'smash', n: 'Wreck the jeep', d: 'A rival gang’s jeep is on the road. Put it off the road.' }];
+  { id: 'smash', n: 'Wreck the jeep', d: 'A rival gang’s jeep is on the road. Put it off the road.' },
+  { id: 'race', n: 'Night race', d: 'Six flags across the city against the clock. Any vehicle. No rules.' },
+  { id: 'lake', n: 'Lake run', d: 'Take a box over Ulsoor Lake by boat. Quick and quiet.' }];
 export class Missions {
   constructor(G) { this.G = G; this.i = 0; this.step = 0; this.wave = null; this.job = null; }
-  begin(i) { const G = this.G; this.job = null; this.wave = null; this.boss = null; this.i = Math.min(i, LAST); this.step = -1; this.dawn = false; this.carry = false; this.drop(); if (this.i < LAST) G.ui.card(`CHAPTER ${this.i + 1}`, TITLES[this.i]); else G.ui.card('', 'BENGALURU IS WAITING'); this.next(); }
+  begin(i) { const G = this.G; this.job = null; this.wave = null; this.boss = null; this.i = Math.min(i, LAST); this.step = -1; this.dawn = false; G.dawnGoal = 0; this.carry = false; this.drop(); if (this.i < LAST) G.ui.card(`CHAPTER ${this.i + 1}`, TITLES[this.i]); else G.ui.card('', 'BENGALURU IS WAITING'); this.next(); }
   /** Removes the vehicle a mission put on the road. */
   drop() { if (this.car && this.car !== this.G.car) { this.car.keep = false; this.car.ai = null; } this.car = null; }
   next() { this.step++; const s = this.def[this.step]; if (!s) { this.finish(); return; } s.on?.(); this.G.ui.objective(this.text()); }
@@ -30,7 +32,7 @@ export class Missions {
   update(dt) { const G = this.G; if (this.wave) this.fight(); if (this.job) { const j = this.job; j.t -= dt; if (j.t <= 0) { this.fail('TOO LATE. JOB LOST'); return; } j.run?.(dt); if (this.job && j.done()) this.paid(); } const s = this.def[this.step]; if (!this.wave && !this.job) { s?.run?.(dt); if (s?.done?.()) this.next(); } const t = this.text(); if (t !== this.last) { this.last = t; G.ui.objectiveText(t); } this.boss = G.foes.find((f) => f.boss && f.alive) || null; }
   near(p, r) { return dist2(this.G.pl.p, p) < r; }
   /** Places men on the pavement around a point, out of the player's face. */
-  gang(p, kinds, o = {}) { const G = this.G, out = []; for (const kind of kinds) { let q = null; for (let k = 0; k < 60 && !q; k++) { const a = rand(6.28), d = rand(o.r0 ?? 7, (o.r ?? 20) + k * 0.3), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (!G.city.hit(x, z, 1, 0.7) && sdf(x, z) < 3.4 && Math.hypot(x - G.pl.p.x, z - G.pl.p.z) > 9) q = V(x, 0, z); } out.push(G.spawn(q || V(p.x, 0, p.z), { story: true, kind, state: o.state || 'chase', name: o.name })); } return out; }
+  gang(p, kinds, o = {}) { const G = this.G, out = [], isl = !!G.city.isle(p); for (const kind of kinds) { let q = null; for (let k = 0; k < 60 && !q; k++) { const a = rand(6.28), d = rand(o.r0 ?? 7, (o.r ?? 20) + k * 0.3), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (!G.city.hit(x, z, 1, 0.7) && !G.city.water(x, z) && (isl ? sdf(x, z) > 1.5 && G.city.isle({ x, z }) : sdf(x, z) < 3.4) && Math.hypot(x - G.pl.p.x, z - G.pl.p.z) > 9) q = V(x, 0, z); } out.push(G.spawn(q || V(p.x, 0, p.z), { story: true, kind, state: o.state || 'chase', name: o.name })); } return out; }
   /** Starts a fight for a street: groups arrive one after another. */
   hold(n, p, groups, won) { this.wave = { n, p, next: groups.slice(1), won }; this.gang(p, groups[0]); this.G.voiceAt('shout', p, 0.5); this.G.ui.objective(this.text()); }
   fight() { const w = this.wave, G = this.G, n = this.foes.length; if (n <= (w.next.length ? 1 : 0)) { if (w.next.length) { this.gang(w.p, w.next.shift(), { r0: 16, r: 30 }); G.ui.toast('MORE OF THEM ARE COMING'); } else { this.wave = null; G.S.med++; G.ui.toast('+1 FIRST AID'); w.won(); G.ui.objective(this.text()); } } else if (dist2(G.pl.p, w.p) > 130) { this.clearFoes(); this.wave = null; G.ui.toast('YOU LEFT THE FIGHT'); w.lost?.(); G.ui.objective(this.text()); } }
@@ -41,7 +43,7 @@ export class Missions {
   options(add) {
     const G = this.G, S = G.S, s = this.def[this.step]; if (this.wave) return; s?.use?.(add);
     PLACES.shops.forEach((h, i) => { if (!G.ready(i)) return; const own = S.turf.includes(h.z), z = zone(h.z), v = Math.round(z.pay * (own ? 0.5 : 0.8) / 10) * 10, first = this.i === 0 && this.step === 1 && h.z === 'church'; if (this.i === 0 && !first && this.step < 5) return; add(h.p, 2.3, own || first ? `Collect ${rs(v)} from the shop` : `Threaten the shopkeeper for ${rs(v)}`, own || first ? 0.7 : 1.8, () => { S.due[i] = G.t + 260; G.got ||= 0; G.got++; S.hot += v; G.ui.toast(`+${rs(v)}`); G.sound.cash(); if (!own && !first) { G.addHeat(0.45); if (Math.random() < 0.55) for (const f of this.gang(h.p, Math.random() < 0.4 ? ['goon', 'goon', 'gunman'] : ['goon', 'goon'], { r0: 10, r: 24 })) f.story = false; } this.job?.shop?.(i); }); });
-    if (this.i > 1 && !this.job) for (const z of ZONES) if (!S.turf.includes(z.id) && !(this.i < LAST && z.id === 'commercial')) add(z.p, 7, `Take ${z.n} from the gang`, 1.2, () => { const n = z.pay > 420 ? 3 : 2, k = [['goon', 'goon', 'goon'], ['goon', 'goon', 'gunman', 'goon'], ['goon', 'gunman', 'gunman', 'goon', 'goon']]; this.hold(z.n, z.p, k.slice(0, n), () => { this.take(z.id); S.hot += z.pay; }); });
+    if (this.i > 1 && !this.job) for (const z of ZONES) if (!S.turf.includes(z.id) && !(this.i < 5 && z.id === 'commercial')) add(z.p, 7, `Take ${z.n} from the gang`, 1.2, () => { const n = z.pay > 420 ? 3 : 2, k = [['goon', 'goon', 'goon'], ['goon', 'goon', 'gunman', 'goon'], ['goon', 'gunman', 'gunman', 'goon', 'goon']]; this.hold(z.n, z.p, k.slice(0, n), () => { this.take(z.id); S.hot += z.pay; }); });
   }
 
   /* ----- chapters ----- */
@@ -77,9 +79,38 @@ export class Missions {
     { text: 'Clear Commercial Street', at: () => c.p, on: () => { this.won = false; this.hold('Commercial Street', c.p, [['goon', 'goon', 'gunman'], ['gunman', 'goon', 'goon', 'gunman'], ['goon', 'goon', 'gunman', 'goon']], () => { this.won = true; }); }, done: () => this.won, back: 0 },
     { text: 'Face the Clockmaster at Dore & Sons', at: () => PLACES.hq.p, on: () => G.say('GADIYARA DORE', 'You are punctual. The old man was not. Come to the shop.', 5), done: () => this.near(PLACES.hq.p, 24), back: 2 },
     { text: 'Beat Gadiyara Dore', at: () => this.foes.find((f) => f.boss)?.p || this.foes[0]?.p, on: () => { this.gang(PLACES.hq.p, ['boss', 'gunman', 'goon'], { r0: 2, r: 9, name: 'GADIYARA DORE' }); G.say('GADIYARA DORE', 'Every man has a time. I only wind the clock.', 5); }, done: () => !this.foes.length, back: 2 },
-    { text: 'Give the ledger to Inspector Belli at Lily’s Café', at: () => PLACES.shop, on: () => { this.take('commercial'); G.S.hot += 6000; G.heat = 0; this.dawn = true; G.dawnGoal = 1; G.ui.toast('MAAMA’S WATCH TAKEN BACK'); G.say('INSPECTOR BELLI', 'I am at the café. I am having tea. Bring the book, and I will not ask who else was on Commercial Street.', 7); }, use: (add) => add(PLACES.shop, 4.6, 'Give the ledger', 0, () => { this.gave = true; }), done: () => this.gave },
-    { text: '', on: () => { this.gave = false; G.S.mission = LAST; G.save(); G.menu('end'); G.ui.end(); }, done: () => false }]; }
-  m5() { const G = this.G; return [{ text: () => (G.S.turf.length < ZONES.length ? `Take every street  ${G.S.turf.length}/${ZONES.length}` : 'The whole city pays you'), at: () => null, on: () => { this.dawn = false; G.dawnGoal = 0; G.say('CHIKKU', 'I have work in the garage when you want it. And there are streets still paying the wrong people.', 6); }, done: () => false }]; }
+    { text: 'Give the ledger to Inspector Belli at Lily’s Café', at: () => PLACES.shop, on: () => { this.take('commercial'); G.S.hot += 6000; G.heat = 0; this.dawn = true; G.dawnGoal = 1; G.ui.toast('MAAMA’S WATCH TAKEN BACK'); G.say('INSPECTOR BELLI', 'I am at the café. I am having tea. Bring the book, and I will not ask who else was on Commercial Street.', 7); this.gave = false; }, use: (add) => add(PLACES.shop, 4.6, 'Give the ledger', 0, () => { this.gave = true; }), done: () => this.gave },
+    ]; }
+  /* the lake */
+  /** Off the lake: past the shore line, or on one of the shore piers. An island's pier does not count. */
+  ashore() { const p = this.G.pl.p; return this.G.car?.kind !== 'boat' && !this.G.city.water(p.x, p.z) && (!insideP(p.x, p.z, SHORE) || PLACES.docks.some((d) => dist2(d, p) < d.l + 3)); }
+  sailTo(q, text, say) { const G = this.G, d = PLACES.dock; return [
+    { text: 'Go to the south pier on Ulsoor Lake', at: () => d.p, on: say, done: () => this.near(d.p, 9) },
+    { text: 'Take the boat', at: () => d.boat, on: () => { G.moor(); G.say('CHIKKU', 'Same as a car, guru. Only wetter. It does not like to stop.', 5); }, done: () => G.car?.kind === 'boat', back: 0 },
+    { text, at: () => (G.car ? q.dock.end : q.p), done: () => this.near(q.p, q.r + 4), back: 0 }]; }
+  m5() { const G = this.G, q = PLACES.isles[1]; return [
+    ...this.sailTo(q, `Sail to ${q.n}`, () => G.say('LILY AUNTY', 'Dore is gone, but his gold still moves. By water. A man they call Ambiga takes it over Ulsoor Lake at night. Go and look.', 8)),
+    { text: () => `Clear ${q.n}  ${this.foes.length} left`, at: () => this.foes[0]?.p, on: () => { this.gang(q.p, ['goon', 'goon', 'gunman', 'goon'], { r0: 3, r: q.r * 0.7 }); G.say('AMBIGA’S MAN', 'Who let you have a boat?', 4); }, done: () => !this.foes.length, back: 0 },
+    { text: 'Take the gold box by the fire', at: () => q.p, on: () => { this.got = false; }, use: (add) => add(q.p, 3.4, 'Take the gold box', 1, () => { this.got = true; G.S.hot += 4000; this.carry = true; G.sound.cash(); G.ui.toast('+₹4,000  •  TEMPLE GOLD'); }), done: () => this.got, back: 0 },
+    { text: 'Go back to the shore', at: () => PLACES.dock.end, on: () => G.say("CHIKKU", "Get off that rock before his cousins wake up.", 4), done: () => this.ashore() },
+    { text: 'Tell Lily Aunty at the café', at: () => PLACES.shop, on: () => { G.bring(G.pl.p); G.flags.shop = false; G.say('CHIKKU', 'You smell of fish, guru. Aunty will smell it too.', 5); }, done: () => { if (G.flags.shop) this.carry = false; return G.flags.shop; } }]; }
+  m6() { const G = this.G, ramp = () => G.city.rampL.reduce((a, b) => (dist2(a, G.pl.p) < dist2(b, G.pl.p) ? a : b)); return [
+    { text: 'Get on a motorcycle', at: () => G.heroBike.p, on: () => G.say('CHIKKU', 'Ambiga sends his orders by a boy on a fast bike. You cannot catch him in a car. Take Maama’s motorcycle.', 7), done: () => !!G.car?.bike },
+    { text: 'Fly off a plank ramp', at: ramp, on: () => { G.jumps = 0; G.say('CHIKKU', 'The road menders left planks everywhere. Hit one fast. Learn to fly before he does.', 6); }, done: () => G.jumps > 0, back: 0 },
+    { text: 'Knock the rider off his bike', at: () => this.car?.p, on: () => { this.drop(); const l = SPOTS.filter((s) => s.r.c < 2 && !s.r.shut && dist2(s, G.pl.p) > 90 && dist2(s, G.pl.p) < 170), a = l[(Math.random() * l.length) | 0]; this.car = this.ride(a, 13); G.say('CHIKKU', 'There! Red bike. Ram him, shoot him, I do not care!', 5); }, run: () => { const c = this.car; if (c?.ai?.done) this.onward(c, 13); if (c?.rider && c.hp <= 0) G.traffic.eject(c); }, done: () => this.car && !this.car.rider, back: 0 },
+    { text: 'Beat the rider', at: () => this.foes[0]?.p, on: () => { if (!this.foes.length) this.gang(this.car.p, ['goon'], { r0: 2, r: 6 }); G.say('AMBIGA’S RIDER', 'My mother told me to take the bus!', 4); }, done: () => !this.foes.length, back: 0 },
+    { text: 'Bring the letter to Lily Aunty', at: () => PLACES.shop, on: () => { this.drop(); G.S.hot += 2500; G.ui.toast('+₹2,500  •  AMBIGA’S LETTER'); G.flags.shop = false; G.say('LETTER', '“Everything to Banyan Island by Friday. Bring no lights. Bring no fools.”', 7); }, done: () => G.flags.shop }]; }
+  m7() { const G = this.G, q = PLACES.isles[0]; return [
+    ...this.sailTo(q, `Sail to ${q.n}`, () => G.say('LILY AUNTY', 'Banyan Island. My husband proposed to me there. Burn nothing.', 6)),
+    { text: `Clear ${q.n}`, at: () => q.p, on: () => { this.won = false; this.hold(q.n, q.p, [['goon', 'goon', 'gunman'], ['goon', 'gunman', 'goon', 'goon']], () => { this.won = true; }); }, done: () => this.won, back: 0 },
+    { text: 'Beat Ambiga the boatman', at: () => this.foes.find((f) => f.boss)?.p || this.foes[0]?.p, on: () => { this.gang(q.p, ['boss', 'goon', 'gunman'], { r0: 3, r: q.r * 0.6, name: 'AMBIGA' }); G.say('AMBIGA', 'Dore counted hours. I count bodies in the water.', 5); }, done: () => !this.foes.length, back: 0 },
+    { text: 'Take back the temple gold', at: () => q.p, on: () => { this.got = false; }, use: (add) => add(q.p, 3.4, 'Take the gold', 1.4, () => { this.got = true; G.S.hot += 9000; this.carry = true; G.sound.cash(); G.ui.toast('+₹9,000  •  THE LAST BOX'); }), done: () => this.got, back: 0 },
+    { text: 'Bring the boat to the shore', at: () => PLACES.dock.end, on: () => { this.dawn = true; G.dawnGoal = 1; G.heat = 0; G.say('INSPECTOR BELLI', 'I am on the south pier. I have brought tea. The gold goes back to the temple. Most of it.', 7); }, done: () => this.ashore() },
+    { text: '', on: () => { this.carry = false; G.S.mission = LAST; G.save(); G.menu('end'); G.ui.end(); }, done: () => false }]; }
+  /** A gang rider who races along the real streets, and goes on when he arrives. */
+  ride(s, v) { const G = this.G, c = G.traffic.launch('bike', s, 'trip', { v, role: 'goon' }); c.keep = c.gang = true; this.onward(c, v); return c; }
+  onward(c, v) { const l = SPOTS.filter((s) => s.r.c < 2 && !s.r.shut && dist2(s, c.p) > 350 && dist2(s, c.p) < 1100), s = l[(Math.random() * l.length) | 0], p = route(c.p, s) || []; new Driver(c, 'trip', { v, path: p.slice(1).map((q) => ({ x: q.x, z: q.z })) }); }
+  m8() { const G = this.G; return [{ text: () => (G.S.turf.length < ZONES.length ? `Take every street  ${G.S.turf.length}/${ZONES.length}` : 'The whole city pays you'), at: () => null, on: () => { this.dawn = false; G.dawnGoal = 0; G.say('CHIKKU', 'I have work in the garage when you want it. And there are streets still paying the wrong people.', 6); }, done: () => false }]; }
 
   /* ----- jobs from the garage ----- */
   start(id) {
@@ -88,6 +119,8 @@ export class Missions {
     if (id === 'repo') { const l = far(300, 800).filter((s) => s.r.w > 6.5 && s.s > 12 && s.s < s.r.len - 12), s = any(l), o = s.r.w / 2 - 1.15; const c = G.traffic.make('car', s.x - s.fz * o, s.z + s.fx * o, Math.atan2(-s.fx, -s.fz)); c.keep = true; this.car = c; j = { pay: pay(900), t: 330, name: () => (G.car === c ? 'Bring the car to the garage' : 'Find the car'), at: () => (G.car === c ? PLACES.safe : c.p), run: () => { if (c.hp <= 0) this.fail('THE CAR IS SCRAP'); }, done: () => G.car === c && this.near(PLACES.safe, 13) && c.speed < 3, end: () => { if (G.car === c) G.exit(true); } }; }
     if (id === 'rent') { const l = PLACES.shops.map((s, i) => i).sort(() => Math.random() - 0.5).slice(0, 3); for (const i of l) delete G.S.due[i]; const left = new Set(l); j = { pay: pay(750), t: 420, name: () => `Late payers  ${3 - left.size}/3`, at: () => [...left].map((i) => PLACES.shops[i].p).sort((a, b) => dist2(a, G.pl.p) - dist2(b, G.pl.p))[0], shop: (i) => left.delete(i), done: () => !left.size }; }
     if (id === 'smash') { const a = any(far(200, 420)), b = any(SPOTS.filter((s) => s.r.c > 0 && dist2(s, a) > 700)); this.car = this.jeep(a, b, 9.5); const c = this.car; c.hp = 60; j = { pay: pay(1300), t: 300, name: () => `Wreck the jeep  ${Math.ceil(Math.max(0, c.hp))}`, at: () => c.p, run: () => { if (c.ai?.done && c.hp > 0) { const l = route(c.p, any(SPOTS.filter((s) => s.r.c > 0 && !s.r.shut && dist2(s, c.p) > 500))); new Driver(c, 'trip', { v: 9.5, path: l.slice(1).map((q) => ({ x: q.x, z: q.z })) }); } }, done: () => c.hp <= 0 }; }
+    if (id === 'race') { const pts = []; let at = G.pl.p, L = 0; for (let k = 0; k < 6; k++) { const l = SPOTS.filter((s) => s.r.c < 2 && !s.r.shut && dist2(s, at) > 170 && dist2(s, at) < 380 && !pts.some((q) => dist2(q, s) < 160)), s = any(l) || any(SPOTS); L += route(at, s, false)?.len || 300; at = V(s.x, 0, s.z); pts.push(at); } let n = 0; j = { pay: pay(1200), t: 26 + L / 11, name: () => `Night race  ${n}/6`, at: () => pts[Math.min(5, n)], run: () => { if (this.near(pts[n] || at, 11)) { n++; G.sound.good(); if (n < 6) G.ui.toast(`FLAG ${n}`); } }, done: () => n >= 6 }; }
+    if (id === 'lake') { const a = PLACES.docks[0], b = PLACES.docks[1 + (Math.random() * 2 | 0)]; let on = false; G.moor(); j = { pay: pay(1500), t: 60 + (route(G.pl.p, a.p, false)?.len || 900) / 8 + dist2(a.p, b.p) / 9, name: () => (G.car?.kind === 'boat' || on ? `Bring the box to the ${b.n.toLowerCase()}` : 'Go to the south pier and take the boat'), at: () => (G.car?.kind === 'boat' || on ? b.end : dist2(G.pl.p, a.p) < 12 ? a.boat : a.p), run: () => { if (G.car?.kind === 'boat') on = true; }, done: () => on && this.near(b.end, 9) && (!G.car || G.car.speed < 6) }; this.carry = true; }
     j.id = id; j.text = () => `${j.name()}  •  ${Math.floor(j.t / 60)}:${String(Math.floor(j.t % 60)).padStart(2, '0')}`; this.job = j; G.ui.card('JOB', JOBS.find((x) => x.id === id).n.toUpperCase()); G.ui.objective(this.text());
   }
   paid() { const G = this.G, j = this.job; j.end?.(); this.job = null; this.carry = false; this.drop(); G.S.hot += j.pay; G.S.jobs++; G.ui.toast(`JOB DONE  +${rs(j.pay)}`); G.sound.good(); G.save(); G.ui.objective(this.text()); }

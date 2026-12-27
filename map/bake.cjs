@@ -1,7 +1,7 @@
 // Turns the OpenStreetMap extract into src/map.json: roads as a graph, building outlines, parks. Units: decimetres from Brigade Road / M.G. Road.
 // Run: node map/bake.cjs      Data (c) OpenStreetMap contributors, ODbL.
 const fs = require('fs'), path = require('path'), E = JSON.parse(fs.readFileSync(path.join(__dirname, 'bengaluru-roads.json'))).elements;
-const LAT = 12.97475, LON = 77.60725, K = Math.cos(LAT * Math.PI / 180), B = { x0: -880, x1: 460, z0: -900, z1: 440 }, M = 25;
+const LAT = 12.97475, LON = 77.60725, K = Math.cos(LAT * Math.PI / 180), B = { x0: -1240, x1: 1760, z0: -1440, z1: 600 }, M = 25;
 const P = (o) => [(o.lon - LON) * 111320 * K, -(o.lat - LAT) * 110574], inB = ([x, z], m = 0) => x > B.x0 - m && x < B.x1 + m && z > B.z0 - m && z < B.z1 + m;
 const dm = (p) => p.map((v) => Math.round(v * 10)), segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t); };
 const inside = (p, l) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
@@ -9,9 +9,11 @@ const area = (l) => { let a = 0; for (let i = 0; i < l.length; i++) { const q = 
 const CLASS = { primary: [10, 0], secondary: [9, 0], tertiary: [8, 1], unclassified: [7, 1], residential: [6.4, 2], living_street: [5, 2] };
 /* areas and buildings */
 const areas = [], blds = []; const ring = (e) => { const l = e.geometry.map(P); if (l.length > 2 && Math.hypot(l[0][0] - l.at(-1)[0], l[0][1] - l.at(-1)[1]) < 0.05) l.pop(); return l; };
-for (const e of E) { const t = e.tags || {}; if (e.type !== 'way' || t.highway || !e.geometry) continue; const l = ring(e); if (l.length < 3 || !l.some((p) => inB(p, M))) continue;
+for (const e of E) { const t = e.tags || {}; if (e.type !== 'way' || t.highway || !e.geometry || t.covered || t.place) continue; const l = ring(e); if (l.length < 3 || !l.some((p) => inB(p, M))) continue;
   if (t.building) { if (t.building === 'train_station' || t.building === 'roof' || /metro/i.test(t.name || '')) continue; blds.push({ l, lv: +t['building:levels'] || 0, n: t.name || '', id: e.id }); }
   else { const k = t.landuse === 'military' ? 'army' : /park|garden/.test(t.leisure) || /grass/.test(t.landuse) || t.natural === 'wood' ? 'park' : /pitch|stadium/.test(t.leisure) || t.landuse === 'recreation_ground' ? 'field' : t.natural === 'water' ? 'water' : null; if (k && Math.abs(area(l)) > 60) areas.push({ k, l, n: t.name || '' }); } }
+/* Ulsoor Lake: its shore first, then its islands */
+const lake = (() => { const r = E.find((e) => e.type === 'relation' && e.tags?.name === 'Ulsoor Lake'), ring = (m) => { const l = m.geometry.map(P); if (Math.hypot(l[0][0] - l.at(-1)[0], l[0][1] - l.at(-1)[1]) < 0.05) l.pop(); return l.flatMap(dm); }; return [ring(r.members.find((m) => m.role === 'outer')), ...r.members.filter((m) => m.role === 'inner').map(ring)]; })();
 /* roads: split where ways share a node, so every piece runs junction to junction */
 const ways = E.filter((e) => e.type === 'way' && e.tags?.highway && CLASS[e.tags.highway.replace('_link', '')] && e.geometry.map(P).some((p) => inB(p, M))), use = new Map(); for (const w of ways) w.nodes.forEach((n, i) => use.set(n, (use.get(n) || 0) + (i === 0 || i === w.nodes.length - 1 ? 1.5 : 1)));
 const names = [], ni = (n, k) => { if (!n) return -1; let i = names.findIndex((x) => x[0] === n); if (i < 0) i = names.push([n, k || '']) - 1; else if (k && !names[i][1]) names[i][1] = k; return i; }, nodes = [], nid = new Map(), node = (id, p) => { if (!nid.has(id)) nid.set(id, nodes.push(dm(p)) - 1); return nid.get(id); }, roads = [];
@@ -27,5 +29,5 @@ const simp = (l) => { for (let ch = true; ch && l.length > 4;) { ch = false; for
 let cut = 0, pushed = 0; const out = []; for (const b of blds) { let l = simp(b.l.map((p) => [...p])); if (area(l) > 0) l.reverse(); const A = -area(l), c = [l.reduce((s, p) => s + p[0], 0) / l.length, l.reduce((s, p) => s + p[1], 0) / l.length]; if (A < 14 || !inB(c, 12) || army.some((a) => inside(c, a.l))) { cut++; continue; } let bad = false; for (let k = 0; k < 14; k++) { bad = l.some((p, i) => { const q = l[(i + 1) % l.length]; return rd(p) < 0.9 || rd([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]) < 0.9; }); if (!bad) break; l = l.map((p) => [c[0] + (p[0] - c[0]) * 0.95, c[1] + (p[1] - c[1]) * 0.95]); pushed += k === 0; } if (bad) { cut++; continue; }
   const tower = /public utility/i.test(b.n), h = tower ? 20 : b.lv ? Math.min(5, b.lv) : 0; out.push([h, ...l.flatMap(dm)]); }
 const ar = areas.map((a) => [a.k, ...simp(a.l).flatMap(dm)]), sig = E.filter((e) => e.type === 'node' && e.tags?.highway === 'traffic_signals').map(P).filter((p) => inB(p)).map(dm);
-fs.writeFileSync(path.join(__dirname, '../src/map.json'), JSON.stringify({ B, names, nodes, roads: roads.map((r) => [r.a, r.b, r.n, r.c, r.o, r.w, r.p]), blds: out, areas: ar, sig }));
+fs.writeFileSync(path.join(__dirname, '../src/map.json'), JSON.stringify({ B, names, nodes, roads: roads.map((r) => [r.a, r.b, r.n, r.c, r.o, r.w, r.p]), blds: out, areas: ar, sig, lake }));
 console.log({ names: names.length, noKannada: names.filter((n) => !n[1]).length, nodes: nodes.length, roads: roads.length, km: (roads.reduce((s, r) => { for (let i = 2; i < r.p.length; i += 2) s += Math.hypot(r.p[i] - r.p[i - 2], r.p[i + 1] - r.p[i - 1]) / 10; return s; }, 0) / 1000).toFixed(1), blds: out.length, cut, pushed, areas: ar.length, kb: fs.statSync(path.join(__dirname, '../src/map.json')).size >> 10 }, names.map((n) => n[0]).join('; '));
