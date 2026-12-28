@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { V, clamp, lerp, damp, rand } from '../util.js';
 import { Arena, Y0, BALL, throwPose, catchPose, $ } from './arena.js';
 import { CITY } from '../cities.js';
-export const RIVALS = { blr: 'Tank Bund Tigers', mys: 'Palace Backyard XI', mlr: 'Fish Lorry Rovers', bom: 'Third Floor Chawl XI' }[CITY.id];
+export const RIVALS = { blr: 'Tank Bund Tigers', mys: 'Palace Backyard XI', mlr: 'Fish Lorry Rovers', bom: 'Third Floor Chawl XI', hp: 'Snowball Cricket Club', kol: 'Para Pavement Eleven' }[CITY.id];
 const BOWLERS = [['Pinto the Pace', 'pace'], ['Slow Swamy', 'spin'], ['Yorker Yusuf', 'yorker'], ['Mixed Masala Mani', 'mix']];
 const END = -15, G9 = 9.8, gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
 const WANT = 0.13; // the bat needs this long to reach the ball: the best moment to press is so many seconds before the ball arrives

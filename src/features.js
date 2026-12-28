@@ -11,5 +11,7 @@ import { Fight } from './fight.js';
 import { Crew } from './crew.js';
 import { Empire } from './empire.js';
 import { Play } from './play/play.js';
+import { Films } from './films.js';
+import { Metro } from './play/metro.js';
 import { Radio } from './radio.js';
-export const LIST = [Radio, Play, Crew, Empire, Custom, Wardrobe, Fares, Photo, Fight, Stunts, Events, Rank, Finds];
+export const LIST = [Radio, Films, Metro, Play, Crew, Empire, Custom, Wardrobe, Fares, Photo, Fight, Stunts, Events, Rank, Finds];

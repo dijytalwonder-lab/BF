@@ -21,6 +21,6 @@ export function paint(tex, id, { x = 0, y = 0, w, h, alpha = 1, free = false } =
 /* pictures behind the menus, by style sheet only */
 if (typeof document !== 'undefined') {
   const css = [], back = (sel, id) => { if (extra(id)) css.push(`${sel}{background:linear-gradient(#05080a40,#05080ae0),url(${extra(id)}) center/cover}`); }, side = (sel, id) => { if (extra(id)) css.push(`${sel}{background:linear-gradient(90deg,#0d1417 45%,#0d141770),url(${extra(id)}) right/auto 100% no-repeat}`); };
-  back('#panel:has(h1.town)', 'city-' + CITY.id); back('#panel:has([data-a="ride"])', 'night-train'); for (const k of ['blr', 'mys', 'mlr', 'bom']) side(`#panel .item[data-a="city"][data-v="${k}"],#panel .item[data-a="ride"][data-v="${k}"]`, 'city-' + k); for (const k of ['driver', 'cracker', 'courier', 'watchman']) side(`#panel .item[data-a="person"][data-v="${k}"]`, 'portrait-' + k);
+  back('#panel:has(h1.town)', 'city-' + CITY.id); back('#panel:has([data-a="ride"])', 'night-train'); for (const k of ['blr', 'mys', 'mlr', 'bom', 'hp', 'kol']) side(`#panel .item[data-a="city"][data-v="${k}"],#panel .item[data-a="ride"][data-v="${k}"]`, 'city-' + k); for (const k of ['driver', 'cracker', 'courier', 'watchman']) side(`#panel .item[data-a="person"][data-v="${k}"]`, 'portrait-' + k);
   if (css.length) document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css.join('') }));
 }

@@ -18,3 +18,15 @@ The wall posters are new drawings made for this game as a tribute to Kannada fil
 ## Music (0.4.0)
 
 All radio songs and the score were composed for this game in code (`art/music/`). They copy no existing song. The five radio stations and their hosts are invented.
+
+## Faces (0.5.0)
+
+The heads are blended from the base mesh and face shapes of MakeHuman (http://www.makehumancommunity.org), released under CC0 1.0, and painted by `tools/heads.mjs`. They show no real person.
+
+## Films in Jyoti Diamond Jubilee Hall (0.5.0)
+
+The three films, their titles and their heroes are invented for this game. No actor, living or dead, is portrayed.
+
+## Metro (0.5.0)
+
+The Calcutta metro opened in October 1984. The five station names are real; stations, trains and events are drawn freely.

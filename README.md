@@ -6,11 +6,13 @@ A 1984 crime game on the real streets around M.G. Road, Bengaluru. Three.js, one
 
 ## The game
 
-**New in 0.4.0:** thirty ranks with perks, a diary with goals and three tasks a day, 40 medals and hidden song cassettes; stunts and a combo meter; twelve street events and themed nights; businesses to buy, a crew to hire and a gang war; five radio stations with original music and a score that follows the action; a workshop, clothes, photo mode and taxi fares; gully cricket, carrom and seven stones; and new fighting with dodges, counters, quiet knock-outs and more weapons.
+**New in 0.5.0:** a new story. Sharath was eleven when his sister was taken after a crash on a bad road. He is twenty-four now and looks for her through five cities: snowy Himachal, Kolkata, Bombay, Bengaluru and Mangaluru. Painted scenes join the cities. Also new: realistic faces, a closer camera, the first metro in India to drive, and Jyoti Diamond Jubilee Hall with three playable films whose heroes join your characters.
+
+**In 0.4.0:** thirty ranks with perks, a diary with goals and three tasks a day, 40 medals and hidden song cassettes; stunts and a combo meter; twelve street events and themed nights; businesses to buy, a crew to hire and a gang war; five radio stations with original music and a score that follows the action; a workshop, clothes, photo mode and taxi fares; gully cricket, carrom and seven stones; and new fighting with dodges, counters, quiet knock-outs and more weapons.
 
 **In 0.3.0:** Mysuru, Mangaluru and Bombay with their landmarks and three chapters each, drivers who fight back when you take their car, Kannada street voices, film posters and arrows on the road.
 
-The Bengaluru streets follow the real map. The other three cities are imagined around their real landmarks.
+The Bengaluru streets follow the real map. The other five cities are imagined around their real landmarks.
 
 The old man who kept these streets is dead. Eight chapters, then free roam: collect from shops, take twelve streets from the rival gang, do six kinds of garage job, race, jump off plank ramps, sail to the islands of Ulsoor Lake, and stay out of the police's sight. You type your own name and pick one of four people.
 
