@@ -13,7 +13,7 @@ export class Living {
     const r = c.createBufferSource(), f = c.createBiquadFilter(); this.roof = c.createGain(); this.roof.gain.value = 0; r.buffer = b; r.loop = true; f.type = 'lowpass'; f.frequency.value = 2400; r.connect(f).connect(this.roof).connect(s.out); r.start(); this.hum = s.loop('bandpass', { blr: 150, mys: 120, mlr: 130, bom: 185, hp: 105, kol: 170 }[CITY.id] || 150, 0); this.wave = s.loop('lowpass', 620, 0); this.foam = s.loop('bandpass', 2600, 0); this.crowd = s.loop('bandpass', 640, 0);
   }
   step(dt, on) {
-    const G = this.G, s = G.sound, t = this.t, T = G.pl.p; if (!s.ctx) return; if (!this.roof) this.build(s); const go = (k, a, b) => { if ((t[k] -= dt) > 0) return false; t[k] = rnd(a, b); return true; }, car = G.car, dry = G.inside || G.view.dawn > 0.6;
+    const G = this.G, s = G.sound, t = this.t, T = G.pl.p; if (!s.ctx) return; if (!this.roof) this.build(s); const go = (k, a, b) => { if ((t[k] -= dt) > 0) return false; t[k] = rnd(a, b); return true; }, car = G.car, dry = G.inside || G.day.rain < 0.3;
     const lid = car && on && !dry ? (car.bike || car.kind === 'boat' ? 0 : car.kind === 'auto' ? 0.12 : 0.2) : 0; s.to(this.roof.gain, lid, 0.3); s.to(this.hum.gain, on ? (G.inside ? 0.02 : CITY.id === 'bom' ? 0.075 : CITY.id === 'blr' ? 0.055 : 0.035) : 0, 1);
     if ((t.look -= dt) < 0) {
       t.look = 0.5; this.shop = Math.min(dist2(PLACES.shop, T), ...PLACES.shops.map((q) => dist2(q.p, T))); const q = PLACES.shops.reduce((a, b) => (dist2(b.p, T) < dist2(a.p, T) ? b : a), { p: PLACES.shop }); this.near = dist2(PLACES.shop, T) < dist2(q.p, T) ? PLACES.shop : q.p;

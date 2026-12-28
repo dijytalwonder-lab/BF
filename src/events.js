@@ -122,9 +122,9 @@ export class Events {
   pins() { const S = this.offer; return S ? [[S.p, '#c77dff', S.d.line, 6]] : []; }
   /* ----- nights with a theme ----- */
   nights(dt) {
-    const G = this.G; if (this.ck === undefined || G.clock < this.ck - 60) { this.roll(); } this.ck = G.clock; const N = NIGHTS[this.x.night]; if (this.tell > 0 && (this.tell -= dt) <= 0 && N) { G.ui.toast(`TONIGHT: ${N.n}`); G.ui.toast(N.d.toUpperCase()); }
+    const G = this.G; const late = G.clock >= 1140; if (this.ck === undefined ? late : late && this.ck < 1140) this.roll(); else if (this.ck === undefined || (!late && this.ck >= 1140)) this.roll(''); this.ck = G.clock; const N = NIGHTS[this.x.night]; if (this.tell > 0 && (this.tell -= dt) <= 0 && N) { G.ui.toast(`TONIGHT: ${N.n}`); G.ui.toast(N.d.toUpperCase()); }
     G.lampGoal = G.mis.dawn ? 1 : N?.lamp ?? 1; G.view.mist = damp(G.view.mist || 1, G.mis.dawn ? 1 : N?.mist ?? 1, 0.5, dt);
-    if (this.x.night === 'festival' && !G.inside && (this.fw = (this.fw ?? 5) - dt) < 0) { this.fw = rand(2.5, 7); const a = -G.yaw - Math.PI / 2 + rand(-0.9, 0.9), r = rand(50, 85), p = V(G.pl.p.x + Math.cos(a) * r, rand(24, 36), G.pl.p.z + Math.sin(a) * r), c = any([[1, 0.55, 0.12], [1, 0.2, 0.2], [0.3, 1, 0.5], [0.5, 0.6, 1], [1, 0.85, 0.4]]); G.view.emit(46, p, { c, size: 0.55, life: 1.7, j: 11, g: -3.5, spread: 0.4 }); G.view.flash = Math.max(G.view.flash, 0.12); G.sound.hiss('lowpass', 500, 90, 0.5, 0.1, { rev: 1 }); }
+    if (this.x.night === 'festival' && !G.inside && G.view.day < 0.3 && (this.fw = (this.fw ?? 5) - dt) < 0) { this.fw = rand(2.5, 7); const a = -G.yaw - Math.PI / 2 + rand(-0.9, 0.9), r = rand(50, 85), p = V(G.pl.p.x + Math.cos(a) * r, rand(24, 36), G.pl.p.z + Math.sin(a) * r), c = any([[1, 0.55, 0.12], [1, 0.2, 0.2], [0.3, 1, 0.5], [0.5, 0.6, 1], [1, 0.85, 0.4]]); G.view.emit(46, p, { c, size: 0.55, life: 1.7, j: 11, g: -3.5, spread: 0.4 }); G.view.flash = Math.max(G.view.flash, 0.12); G.sound.hiss('lowpass', 500, 90, 0.5, 0.1, { rev: 1 }); }
   }
   /** A new night begins. The first night of a new player is an ordinary one. */
   roll(id) { const G = this.G, l = Object.keys(NIGHTS).filter((k) => k !== this.x.night); this.x.night = id ?? ((CITY.id !== 'blr' || G.chap > 0) && Math.random() < 0.45 ? any(l) : ''); G.boost('night', NIGHTS[this.x.night]?.k || {}); this.tell = 9; }

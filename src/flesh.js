@@ -22,6 +22,9 @@ export function part(parent, name, mat, { at = [0, 0, 0], ry = 0, s = 1, flip = 
 export const hasFar = (n) => !!dir[n]?.far;
 export function lod(m, far) { if (m.isFar === far) return; m.isFar = far; for (const o of m.lod || []) { o.geometry = geo(o.userData.sc[0], far, o.userData.sc[1]); o.castShadow = !far; /* a soft patch under the feet is enough far away */ } }
 
+import { DAY } from './day.js';
+/* lit windows, bulbs and signs fade against daylight, in every standard material */
+THREE.ShaderChunk.emissivemap_pars_fragment += '\nuniform float dayK;'; THREE.ShaderChunk.emissivemap_fragment += '\ntotalEmissiveRadiance*=1.-.8*dayK;';
 /** The puddle picture, shared by the road and its reflection. view.js paints it. */
 export const WET = { value: null };
 const T = {}, tex = (k) => (T[k] ||= detail(k));
@@ -30,7 +33,7 @@ const T = {}, tex = (k) => (T[k] ||= detail(k));
 export function real(o = {}, { kind = 'grit', size = 0.5, bump = 0.6, rough = 0.3, rim = false, flat = false, foot = false, sss = 0, tone = 0.56, code = '', head = '', uni = null, sink = null, vert = '', vuni = null } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, ...o }), t = tex(kind); if (kind === 'skin') m.defines.NOSNOW = 1;
   m.onBeforeCompile = (s) => {
-    s.uniforms.dT = { value: t }; if (uni) Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 oP,oN;').replace('#include <begin_vertex>', '#include <begin_vertex>\noP=position; oN=normal;' + vert); if (vuni) { Object.assign(s.uniforms, vuni); s.vertexShader = Object.keys(vuni).map((k) => `uniform float ${k};\n`).join('') + s.vertexShader; } s.vertexShader = s.vertexShader.replace('/**/', '');
+    s.uniforms.dT = { value: t }; s.uniforms.dayK = DAY; if (uni) Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 oP,oN;').replace('#include <begin_vertex>', '#include <begin_vertex>\noP=position; oN=normal;' + vert); if (vuni) { Object.assign(s.uniforms, vuni); s.vertexShader = Object.keys(vuni).map((k) => `uniform float ${k};\n`).join('') + s.vertexShader; } s.vertexShader = s.vertexShader.replace('/**/', '');
     if (sink) for (const [k, u] of [['map_fragment', 'vMapUv'], ['normal_fragment_maps', 'vNormalMapUv'], ['emissivemap_fragment', 'vEmissiveMapUv']]) s.fragmentShader = s.fragmentShader.replace(`#include <${k}>`, (k === 'map_fragment' ? sink : '') + THREE.ShaderChunk[k].replaceAll(u, k === 'emissivemap_fragment' ? 'eU' : 'pU') + `\n#include <${k}>`.replace('#include <map_fragment>', '').replace('#include <normal_fragment_maps>', '/*NM*/').replace('#include <emissivemap_fragment>', '/*EM*/'));
     const NM = sink ? '/*NM*/' : '#include <normal_fragment_maps>', EM = sink ? '/*EM*/' : '#include <emissivemap_fragment>';
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 oP,oN; uniform sampler2D dT; uniform mat3 normalMatrix; vec4 dS; ${uni ? Object.keys(uni).map((k) => `uniform ${uni[k].value.isTexture ? 'sampler2D' : uni[k].value.isColor ? 'vec3' : 'float'} ${k};`).join('') : ''}${head}`)
